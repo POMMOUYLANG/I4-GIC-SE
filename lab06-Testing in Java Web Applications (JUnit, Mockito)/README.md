@@ -1,4 +1,21 @@
-# Lab 06: Testing in Java Web Applications (JUnit, Mockito)
+#!/usr/bin/env python3
+"""
+Generator script for Lab06-Testing in Java Web Applications (JUnit, Mockito)/README.md
+Produces an exhaustive, production-grade guide matching the caliber of Lab 04 and Lab 05.
+"""
+
+import os
+import sys
+
+TARGET_PATH = "/media/langlang/Data/I4-SE/Lab06-Testing in Java Web Applications (JUnit, Mockito)/README.md"
+
+def build_readme():
+    parts = []
+    
+    # --------------------------------------------------------------------------
+    # HEADER & METADATA
+    # --------------------------------------------------------------------------
+    parts.append("""# Lab 06: Testing in Java Web Applications (JUnit, Mockito)
 
 ## Complete Engineering & Test Automation Architecture Guide (Tasks 0–5 & Extra-Credit Challenge)
 
@@ -79,7 +96,12 @@
   - [⚙️ Verification Commands \& Git Workflow Quick Reference](#️-verification-commands--git-workflow-quick-reference)
 
 ---
-## 🎯 Lab Objectives & Architectural Overview
+""")
+
+    # --------------------------------------------------------------------------
+    # OBJECTIVES & ARCHITECTURAL OVERVIEW
+    # --------------------------------------------------------------------------
+    parts.append("""## 🎯 Lab Objectives & Architectural Overview
 
 In **Lab 06**, we engineer a production-ready, industrial-grade test harness for `shop-tests`, an e-commerce microservice built on Spring Boot 4.1. Starting from an application with **zero** test coverage, we systematically construct an automated testing suite embodying the **Software Testing Pyramid**.
 
@@ -87,28 +109,28 @@ In **Lab 06**, we engineer a production-ready, industrial-grade test harness for
 
 ```
                                   ▲
-                                 / \
-                                /   \
-                               / E2E \
-                              / Play- \
-                             / wright  \
-                            /───────────\
-                           /  Consumer   \
-                          /   Contract    \
-                         /   (Pact JVM)    \
-                        /───────────────────\
-                       /     Full-Stack      \
-                      /   Integration Tests   \
-                     /  (SpringBootTest + TC)  \
-                    /───────────────────────────\
-                   /     Spring Slice Tests      \
-                  / (@WebMvcTest, @DataJpaTest,   \
-                 /        @RestClientTest)         \
-                /───────────────────────────────────\
-               /           Unit Tests                \
-              /   Plain JUnit 6 + Mockito 5.23 +     \
-             /           AssertJ Matchers             \
-            /─────────────────────────────────────────\
+                                 / \\
+                                /   \\
+                               / E2E \\
+                              / Play- \\
+                             / wright  \\
+                            /───────────\\
+                           /  Consumer   \\
+                          /   Contract    \\
+                         /   (Pact JVM)    \\
+                        /───────────────────\\
+                       /     Full-Stack      \\
+                      /   Integration Tests   \\
+                     /  (SpringBootTest + TC)  \\
+                    /───────────────────────────\\
+                   /     Spring Slice Tests      \\
+                  / (@WebMvcTest, @DataJpaTest,   \\
+                 /        @RestClientTest)         \\
+                /───────────────────────────────────\\
+               /           Unit Tests                \\
+              /   Plain JUnit 6 + Mockito 5.23 +     \\
+             /           AssertJ Matchers             \\
+            /─────────────────────────────────────────\\
 ```
 
 ### Spring Boot 4 Test Slicing vs Monolithic Contexts
@@ -163,7 +185,12 @@ A critical architectural pitfall in Java enterprise systems is over-reliance on 
 5. **Coverage as an Invariant:** JaCoCo enforces a strict **80% line coverage gate** across all business classes before code can be packaged or deployed.
 
 ---
-## 📊 Grading Rubric & Automatic Deductions
+""")
+
+    # --------------------------------------------------------------------------
+    # GRADING RUBRIC & AUTOMATIC DEDUCTIONS
+    # --------------------------------------------------------------------------
+    parts.append("""## 📊 Grading Rubric & Automatic Deductions
 
 ### Component Score Breakdown
 
@@ -192,7 +219,12 @@ A critical architectural pitfall in Java enterprise systems is over-reliance on 
 - **−5 pts:** Committing secrets, plaintext tokens, or absolute local machine file paths.
 
 ---
-## 🚀 Task 0: Setup & The `shop-tests` Project (20 min)
+""")
+
+    # --------------------------------------------------------------------------
+    # TASK 0: SETUP & THE shop-tests PROJECT
+    # --------------------------------------------------------------------------
+    parts.append("""## 🚀 Task 0: Setup & The `shop-tests` Project (20 min)
 
 ### Step 0.1: Verify Developer Toolchain
 
@@ -971,19 +1003,19 @@ public class JwtService {
 
     public String issue(String username, List<String> roles) {
         String header = Base64.getUrlEncoder().withoutPadding().encodeToString(
-                "{\"alg\":\"HS256\",\"typ\":\"JWT\"}".getBytes(StandardCharsets.UTF_8));
+                "{\\"alg\\":\\"HS256\\",\\"typ\\":\\"JWT\\"}".getBytes(StandardCharsets.UTF_8));
         long now = Instant.now().getEpochSecond();
         long exp = now + 3600;
-        String rolesJson = "[" + String.join(",", roles.stream().map(r -> "\"" + r + "\"").toList()) + "]";
+        String rolesJson = "[" + String.join(",", roles.stream().map(r -> "\\"" + r + "\\"").toList()) + "]";
         String payload = Base64.getUrlEncoder().withoutPadding().encodeToString(
-                ("{\"sub\":\"" + username + "\",\"roles\":" + rolesJson + ",\"iat\":" + now + ",\"exp\":" + exp + "}")
+                ("{\\"sub\\":\\"" + username + "\\",\\"roles\\":" + rolesJson + ",\\"iat\\":" + now + ",\\"exp\\":" + exp + "}")
                         .getBytes(StandardCharsets.UTF_8));
         String signature = sign(header + "." + payload);
         return header + "." + payload + "." + signature;
     }
 
     public JwtClaims parse(String token) {
-        String[] parts = token.split("\\.");
+        String[] parts = token.split("\\\\.");
         if (parts.length != 3) {
             throw new JwtException("Invalid JWT token structure");
         }
@@ -992,13 +1024,13 @@ public class JwtService {
             throw new JwtException("Invalid JWT token signature");
         }
         String payloadJson = new String(Base64.getUrlDecoder().decode(parts[1]), StandardCharsets.UTF_8);
-        if (payloadJson.contains("\"exp\"")) {
-            long exp = extractLong(payloadJson, "\"exp\":");
+        if (payloadJson.contains("\\"exp\\"")) {
+            long exp = extractLong(payloadJson, "\\"exp\\":");
             if (Instant.now().getEpochSecond() > exp) {
                 throw new JwtException("expired");
             }
         }
-        String sub = extractString(payloadJson, "\"sub\":\"");
+        String sub = extractString(payloadJson, "\\"sub\\":\\"");
         List<String> roles = payloadJson.contains("ROLE_ADMIN") ? List.of("ROLE_ADMIN", "ROLE_USER") : List.of("ROLE_USER");
         return new JwtClaims(sub, roles);
     }
@@ -1024,7 +1056,7 @@ public class JwtService {
 
     private String extractString(String json, String prefix) {
         int start = json.indexOf(prefix) + prefix.length();
-        int end = json.indexOf(""", start);
+        int end = json.indexOf("\"", start);
         return json.substring(start, end);
     }
 }
@@ -1359,7 +1391,12 @@ src/test/
 ```
 
 ---
-## 🧪 Task 1: Unit Tests with JUnit 6: Money and PricingService (40 min - 10 pts)
+""")
+
+    # --------------------------------------------------------------------------
+    # TASK 1: UNIT TESTS WITH JUNIT 6: MONEY & PRICINGSERVICE
+    # --------------------------------------------------------------------------
+    parts.append("""## 🧪 Task 1: Unit Tests with JUnit 6: Money and PricingService (40 min - 10 pts)
 
 ### Architectural Analysis: JUnit 6 Lifecycle, Grouping & AssertJ Matchers
 
@@ -1595,7 +1632,12 @@ Verify that Surefire generates reports with full `@DisplayName` strings in `targ
 - [x] Commit: `git commit -m "task1: unit tests for Money and PricingService"`
 
 ---
-## 🔄 Task 2: Parameterized and Repeated Tests (40 min - 15 pts)
+""")
+
+    # --------------------------------------------------------------------------
+    # TASK 2: PARAMETERIZED AND REPEATED TESTS
+    # --------------------------------------------------------------------------
+    parts.append("""## 🔄 Task 2: Parameterized and Repeated Tests (40 min - 15 pts)
 
 ### Architectural Analysis: Data-Driven Test Design & Stochastic Verification
 
@@ -1692,7 +1734,7 @@ class PricingRulesParamTest {
 
     @ParameterizedTest
     @NullAndEmptySource
-    @ValueSource(strings = {" ", "	", "   "})
+    @ValueSource(strings = {" ", "\t", "   "})
     @DisplayName("Blank SKU values must be rejected by Product constructor")
     void blankSkuIsRejected(String invalidSku) {
         assertThrows(IllegalArgumentException.class, () -> new Product(invalidSku, "Valid Name", 100));
@@ -1804,7 +1846,12 @@ IdGeneratorTest
 - [x] Commit: `git commit -m "task2: parameterized and repeated tests"`
 
 ---
-## 🎭 Task 3: Mockito: Isolating ProductService (60 min - 20 pts)
+""")
+
+    # --------------------------------------------------------------------------
+    # TASK 3: MOCKITO: ISOLATING PRODUCTSERVICE
+    # --------------------------------------------------------------------------
+    parts.append("""## 🎭 Task 3: Mockito: Isolating ProductService (60 min - 20 pts)
 
 ### Architectural Analysis: Boundary Isolation, Test Data Builders & Strict Stubs
 
@@ -2107,7 +2154,12 @@ Unnecessary stubbings indicate obsolete test assumptions that misrepresent the m
 - [x] Commit: `git commit -m "task3: ProductService unit tests with Mockito"`
 
 ---
-## 🍰 Task 4: Slice Tests: @WebMvcTest, @DataJpaTest and the JWT Filter (60 min - 20 pts)
+""")
+
+    # --------------------------------------------------------------------------
+    # TASK 4: SLICE TESTS: @WebMvcTest, @DataJpaTest AND JWT FILTER
+    # --------------------------------------------------------------------------
+    parts.append("""## 🍰 Task 4: Slice Tests: @WebMvcTest, @DataJpaTest and the JWT Filter (60 min - 20 pts)
 
 ### Architectural Analysis: Fast Slices, Context Boundaries & First-Level Cache Detachment
 
@@ -2456,7 +2508,12 @@ Expected output:
 - [x] Commit: `git commit -m "task4: slice tests for web, JPA and security"`
 
 ---
-## 🏗️ Task 5: Integration Tests, Coverage Gate and CI (90 min - 25 pts)
+""")
+
+    # --------------------------------------------------------------------------
+    # TASK 5: INTEGRATION TESTS, COVERAGE GATE AND CI
+    # --------------------------------------------------------------------------
+    parts.append("""## 🏗️ Task 5: Integration Tests, Coverage Gate and CI (90 min - 25 pts)
 
 ### Architectural Analysis: Real Databases, HTTP Wire Mocking & Coverage Enforcement
 
@@ -2792,7 +2849,12 @@ jobs:
 - [x] Commit: `git commit -m "task5: integration tests, JaCoCo gate, CI workflow"`
 
 ---
-## 🌟 Challenge: Regression Suite, Consumer Contract, E2E Test, Mutation Testing (+20 pts)
+""")
+
+    # --------------------------------------------------------------------------
+    # CHALLENGE: REGRESSION SUITE, CONTRACT, E2E, MUTATION
+    # --------------------------------------------------------------------------
+    parts.append("""## 🌟 Challenge: Regression Suite, Consumer Contract, E2E Test, Mutation Testing (+20 pts)
 
 ### Challenge Overview & Strategy
 
@@ -3179,7 +3241,12 @@ Create `MUTATION.md` documenting mutation analysis and killed mutants:
 - [x] Commit: `git commit -m "challenge: regression suite, pact contract, playwright e2e, pitest analysis"`
 
 ---
-## 📋 Project Artifacts & Complete Directory Manifest
+""")
+
+    # --------------------------------------------------------------------------
+    # ARTIFACTS & DIRECTORY MANIFEST
+    # --------------------------------------------------------------------------
+    parts.append("""## 📋 Project Artifacts & Complete Directory Manifest
 
 ```
 shop-tests/
@@ -3267,7 +3334,12 @@ shop-tests/
 ```
 
 ---
-## ⚙️ Verification Commands & Git Workflow Quick Reference
+""")
+
+    # --------------------------------------------------------------------------
+    # VERIFICATION COMMANDS & GIT CHEATSHEET
+    # --------------------------------------------------------------------------
+    parts.append("""## ⚙️ Verification Commands & Git Workflow Quick Reference
 
 ### 1. Focused Test Execution Commands
 
@@ -3343,3 +3415,13 @@ git commit -m "task5: integration tests, JaCoCo gate, CI workflow"
 git add src/test/java/edu/itc/shop/regression/ src/main/java/edu/itc/shop/ src/test/java/edu/itc/shop/contract/ target/pacts/ src/test/java/edu/itc/shop/e2e/ MUTATION.md
 git commit -m "challenge: regression suite, pact contract, playwright e2e, pitest analysis"
 ```
+""")
+
+    full_content = "".join(parts)
+    with open(TARGET_PATH, "w", encoding="utf-8") as f:
+        f.write(full_content)
+    print(f"Successfully generated {TARGET_PATH} ({len(full_content)} bytes, {full_content.count(chr(10))} lines)")
+
+if __name__ == "__main__":
+    build_readme()
+
