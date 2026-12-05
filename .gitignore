@@ -1,33 +1,36 @@
-# Build outputs
+# Maven / Java build outputs (Challenge test plan)
 target/
-**/target/
-build/
-**/build/
+.mvn/wrapper/maven-wrapper.jar
+!**/src/main/**/target/
+!**/src/test/**/target/
 
-# Generated data
-lab01-multithreading/data/
-**/data/
-
-# IDE / Editor artifacts
+### IntelliJ IDEA & Eclipse ###
 .idea/
-*.iml
 *.iws
+*.iml
 *.ipr
-.vscode/
 .classpath
 .project
 .settings/
-.factorypath
-*.result
 
-# Backups
-.git_backups/
+### VS Code ###
+.vscode/*
+!.vscode/settings.json
 
-# Secrets & Environment Configs
+### Secrets & Environment Configs ###
 .env
 .env.*
 *-local.yml
 
-# Operating system files
+### Operating system files ###
 .DS_Store
 Thumbs.db
+
+# Backups & Other Labs (on standalone Lab07 branch)
+.git_backups/
+lab0*/
+Lab0*/
+chapter/
+lab/
+lock/
+pdf/
