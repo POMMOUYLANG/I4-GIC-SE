@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I4GIC-Midterm V3</title>
+<style>
+  @page { size: Letter; margin: 0.8in 0.85in 0.8in 0.85in; @bottom-center { content: counter(page); font-family: "Times New Roman", serif; font-size: 11pt; } }
+  .taskA { page-break-inside: avoid; }
+  body { font-family: "Times New Roman", "Liberation Serif", Times, serif; font-size: 11pt; line-height: 1.38; color: #000; }
+  h1 { text-align: center; font-size: 14pt; margin: 0 0 2px 0; }
+  .meta { text-align: center; margin-bottom: 14px; }
+  .student td { padding: 3px 10px 3px 0; font-weight: bold; }
+  h2 { font-size: 11.5pt; margin: 16px 0 8px 0; }
+  h3 { font-size: 11pt; margin: 12px 0 6px 0; }
+  ol.q { padding-left: 26px; margin: 0; }
+  ol.q > li { margin-bottom: 8px; page-break-inside: avoid; }
+  .opts { list-style: none; padding-left: 12px; margin: 3px 0 0 0; }
+  .opts li { margin: 1px 0; padding-left: 42px; text-indent: -42px; }
+  .opts li b { width: 42px; display: inline-block; text-indent: 0; font-weight: normal; }
+  code, .mono { font-family: "Consolas", "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 9.6pt; }
+  pre.code { border: 1px solid #000; padding: 8px 10px; font-family: "Consolas", "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 9.2pt; line-height: 1.32; white-space: pre-wrap; margin: 8px 0 10px 0; page-break-inside: avoid; }
+  .pb { page-break-before: always; }
+  .line { border-bottom: 1px solid #000; height: 20px; margin: 0 0 2px 0; }
+  .ans { margin: 4px 0 10px 26px; }
+  .blank { margin: 8px 0 2px 0; }
+  .blank .line:first-of-type { display: inline-block; width: 84%; vertical-align: bottom; }
+  table.grid { border-collapse: collapse; width: 80%; margin: 10px auto; }
+  table.grid th, table.grid td { border: 1px solid #000; padding: 6px 8px; text-align: center; height: 20px; }
+  .instr { border: 1px solid #000; padding: 6px 12px; margin: 8px 0 12px 0; font-size: 10.5pt; }
+  .instr ol { margin: 4px 0; padding-left: 20px; }
+</style>
+</head>
+<body>
+
+<h1>MIDTERM EXAMINATION</h1>
+<div class="meta">Academic Year: 2026-2027 &nbsp;|&nbsp; Date: ______________ &nbsp;|&nbsp; Duration: 90 min &nbsp;|&nbsp; Total Marks: 100 &nbsp;|&nbsp; <b>Version 3</b></div>
+
+<table class="student">
+  <tr><td>Student Name:</td><td>__________________________</td></tr>
+  <tr><td>Student ID:</td><td>__________________________</td></tr>
+  <tr><td>Group:</td><td>__________________________</td></tr>
+</table>
+
+<div class="instr"><b>Instructions:</b>
+<ol>
+  <li>Closed-book exam. No electronic devices, notes, or outside materials are permitted.</li>
+  <li>Part 1 &amp; Part 2: choose ONE answer (A, B, C, or D) per question and write it in the answer table. Each correct answer earns 2 points. No negative marking.</li>
+  <li>Part 3: answer every Task A question and complete every blank in Task B. Write legibly in blue/black ink.</li>
+</ol>
+</div>
+
+<h2>I.&nbsp;&nbsp; PART 1: Conceptual Multiple Choice Questions (30 Points)</h2>
+<ol class="q">
+  <li>A developer accidentally calls <code>thread.run()</code> instead of <code>thread.start()</code> on a new <code>Thread</code> object. What happens?
+    <ul class="opts">
+      <li><b>[A]</b> The JVM throws <code>IllegalThreadStateException</code>.</li>
+      <li><b>[B]</b> A new OS thread is created, but it runs with the lowest priority.</li>
+      <li><b>[C]</b> The <code>run()</code> method executes synchronously in the calling thread; no new thread of execution is created.</li>
+      <li><b>[D]</b> The thread is scheduled twice, so <code>run()</code> executes concurrently two times.</li>
+    </ul></li>
+  <li>A shared field is declared <code>volatile int counter;</code> and several threads execute <code>counter++</code>. Why can updates still be lost?
+    <ul class="opts">
+      <li><b>[A]</b> <code>counter++</code> is a compound read-modify-write operation; <code>volatile</code> guarantees visibility but not atomicity.</li>
+      <li><b>[B]</b> <code>volatile</code> variables are cached in each CPU core and never written back to main memory.</li>
+      <li><b>[C]</b> <code>volatile</code> only works with <code>long</code> and <code>double</code> types.</li>
+      <li><b>[D]</b> The garbage collector resets <code>volatile</code> fields between thread switches.</li>
+    </ul></li>
+  <li>Which Java 21+ factory method creates an <code>ExecutorService</code> that starts a new Virtual Thread for every submitted task?
+    <ul class="opts">
+      <li><b>[A]</b> <code>Executors.newCachedThreadPool()</code></li>
+      <li><b>[B]</b> <code>Executors.newFixedThreadPool(Runtime.getRuntime().availableProcessors())</code></li>
+      <li><b>[C]</b> <code>Executors.newSingleThreadExecutor()</code></li>
+      <li><b>[D]</b> <code>Executors.newVirtualThreadPerTaskExecutor()</code></li>
+    </ul></li>
+  <li>What does the principle of <b>Inversion of Control (IoC)</b> mean in the Spring Framework?
+    <ul class="opts">
+      <li><b>[A]</b> Child classes control the lifecycle of their parent classes.</li>
+      <li><b>[B]</b> The container, not the application objects themselves, is responsible for creating objects and wiring their dependencies.</li>
+      <li><b>[C]</b> The database controls the order in which Java methods are executed.</li>
+      <li><b>[D]</b> Controllers call repositories directly without using services.</li>
+    </ul></li>
+  <li>A Spring bean is declared with <code>@Scope("prototype")</code>. How does the container manage it?
+    <ul class="opts">
+      <li><b>[A]</b> A new instance is created every time the bean is requested or injected.</li>
+      <li><b>[B]</b> Exactly one shared instance is created per <code>ApplicationContext</code>.</li>
+      <li><b>[C]</b> One instance is created per HTTP session.</li>
+      <li><b>[D]</b> The bean is created once and destroyed after the first method call.</li>
+    </ul></li>
+  <li>How does Spring Boot <b>auto-configuration</b> decide which beans to create?
+    <ul class="opts">
+      <li><b>[A]</b> It creates every bean defined in every JAR on the classpath unconditionally.</li>
+      <li><b>[B]</b> It reads bean definitions only from <code>web.xml</code>.</li>
+      <li><b>[C]</b> It applies conditional configuration (e.g., <code>@ConditionalOnClass</code>, <code>@ConditionalOnMissingBean</code>) based on the classpath, existing beans, and properties.</li>
+      <li><b>[D]</b> It downloads configuration from the Spring Initializr server at startup.</li>
+    </ul></li>
+  <li>What is the <b>N+1 select problem</b> in Hibernate / JPA?
+    <ul class="opts">
+      <li><b>[A]</b> Hibernate inserts N+1 duplicate rows when <code>save()</code> is called.</li>
+      <li><b>[B]</b> A transaction is retried N+1 times after a deadlock.</li>
+      <li><b>[C]</b> The primary key generator skips N+1 identifiers.</li>
+      <li><b>[D]</b> One query loads N parent entities, then one additional query is executed for each parent to load its lazy association.</li>
+    </ul></li>
+  <li>Inside a <code>@Transactional</code> method, a managed entity is loaded and <code>product.setPrice(99.0)</code> is called, but <code>save()</code> is never called. What happens at commit?
+    <ul class="opts">
+      <li><b>[A]</b> Nothing; changes are discarded because <code>save()</code> was not called.</li>
+      <li><b>[B]</b> Hibernate's dirty checking detects the change at flush time and automatically issues an <code>UPDATE</code>.</li>
+      <li><b>[C]</b> Hibernate throws <code>TransactionRequiredException</code>.</li>
+      <li><b>[D]</b> A new duplicate row is inserted.</li>
+    </ul></li>
+  <li>In <code>@OneToMany(mappedBy = "department")</code>, what does the <code>mappedBy</code> attribute indicate?
+    <ul class="opts">
+      <li><b>[A]</b> This side is the inverse (non-owning) side; the foreign key is managed by the <code>department</code> field of the other entity.</li>
+      <li><b>[B]</b> This side owns the foreign key column named <code>department</code>.</li>
+      <li><b>[C]</b> Hibernate must create a join table named <code>department</code>.</li>
+      <li><b>[D]</b> The collection is always fetched eagerly.</li>
+    </ul></li>
+  <li>Which HTTP method is <b>idempotent</b> but <b>NOT safe</b>?
+    <ul class="opts">
+      <li><b>[A]</b> GET</li>
+      <li><b>[B]</b> POST</li>
+      <li><b>[C]</b> PUT</li>
+      <li><b>[D]</b> HEAD</li>
+    </ul></li>
+  <li>What does the REST <b>statelessness</b> constraint require?
+    <ul class="opts">
+      <li><b>[A]</b> The server must not use a database.</li>
+      <li><b>[B]</b> Each request must contain all information needed to process it; the server stores no client session state between requests.</li>
+      <li><b>[C]</b> Responses must never be cached.</li>
+      <li><b>[D]</b> All endpoints must use the POST method.</li>
+    </ul></li>
+  <li>A client sends <code>POST /api/products</code> with a JSON body whose <code>price</code> is negative, violating a <code>@Min(0)</code> constraint. Which status code is most appropriate?
+    <ul class="opts">
+      <li><b>[A]</b> 400 Bad Request</li>
+      <li><b>[B]</b> 404 Not Found</li>
+      <li><b>[C]</b> 409 Conflict</li>
+      <li><b>[D]</b> 500 Internal Server Error</li>
+    </ul></li>
+  <li>What is the correct distinction between <code>401 Unauthorized</code> and <code>403 Forbidden</code>?
+    <ul class="opts">
+      <li><b>[A]</b> 401 means the server is down; 403 means the URL does not exist.</li>
+      <li><b>[B]</b> 401 is used for GET requests; 403 is used for POST requests.</li>
+      <li><b>[C]</b> 401 means the user is authenticated but lacks a role; 403 means no credentials were sent.</li>
+      <li><b>[D]</b> 401 means the request lacks valid authentication; 403 means the user is authenticated but not permitted to access the resource.</li>
+    </ul></li>
+  <li>Why must sensitive data such as passwords never be placed in a JWT payload?
+    <ul class="opts">
+      <li><b>[A]</b> The payload is limited to 16 characters.</li>
+      <li><b>[B]</b> The payload is automatically deleted by the browser.</li>
+      <li><b>[C]</b> The payload is only Base64URL-encoded, not encrypted, so anyone holding the token can decode and read it.</li>
+      <li><b>[D]</b> Passwords break the signature algorithm.</li>
+    </ul></li>
+  <li>What is the purpose of the <b>signature</b> part of a JWT?
+    <ul class="opts">
+      <li><b>[A]</b> To encrypt the payload so it cannot be read.</li>
+      <li><b>[B]</b> To guarantee integrity and authenticity: the server can detect if the header or payload has been tampered with.</li>
+      <li><b>[C]</b> To compress the token for faster transmission.</li>
+      <li><b>[D]</b> To store the user's session in the database.</li>
+    </ul></li>
+</ol>
+
+<h2 class="pb">II.&nbsp;&nbsp; PART 2: Fill-in-the-Blank Multiple Choice (30 Points)</h2>
+<ol class="q" start="16">
+  <li>The <code>synchronized</code> keyword guarantees that only one thread at a time executes a block, because the thread must first acquire the object's ________.
+    <ul class="opts">
+      <li><b>[A]</b> garbage collection root</li>
+      <li><b>[B]</b> intrinsic lock (monitor)</li>
+      <li><b>[C]</b> thread priority</li>
+      <li><b>[D]</b> class loader</li>
+    </ul></li>
+  <li>The <code>ExecutorService</code> method ________ accepts a <code>Callable&lt;T&gt;</code> and returns a <code>Future&lt;T&gt;</code> that can later be used to retrieve the task's result.
+    <ul class="opts">
+      <li><b>[A]</b> <code>execute()</code></li>
+      <li><b>[B]</b> <code>run()</code></li>
+      <li><b>[C]</b> <code>invoke()</code></li>
+      <li><b>[D]</b> <code>submit()</code></li>
+    </ul></li>
+  <li>Forcing every thread to acquire multiple locks in the same global order (e.g., always lock the account with the smaller ID first) prevents deadlock by breaking the ________ condition.
+    <ul class="opts">
+      <li><b>[A]</b> Mutual Exclusion</li>
+      <li><b>[B]</b> No Preemption</li>
+      <li><b>[C]</b> Circular Wait</li>
+      <li><b>[D]</b> Starvation</li>
+    </ul></li>
+  <li>When several beans of the same type exist in the Spring container, the ________ annotation is placed at the injection point to select a specific bean by its name.
+    <ul class="opts">
+      <li><b>[A]</b> <code>@Qualifier</code></li>
+      <li><b>[B]</b> <code>@Primary</code></li>
+      <li><b>[C]</b> <code>@Select</code></li>
+      <li><b>[D]</b> <code>@Lazy</code></li>
+    </ul></li>
+  <li>In Spring Boot, externalized configuration properties such as <code>server.port</code> and <code>spring.datasource.url</code> are typically declared in the ________ file.
+    <ul class="opts">
+      <li><b>[A]</b> <code>pom.xml</code></li>
+      <li><b>[B]</b> <code>application.properties</code> (or <code>application.yml</code>)</li>
+      <li><b>[C]</b> <code>web.xml</code></li>
+      <li><b>[D]</b> <code>MANIFEST.MF</code></li>
+    </ul></li>
+  <li>The Spring stereotype annotation ________ marks a data-access class and also enables automatic translation of persistence exceptions into Spring's <code>DataAccessException</code> hierarchy.
+    <ul class="opts">
+      <li><b>[A]</b> <code>@Service</code></li>
+      <li><b>[B]</b> <code>@Controller</code></li>
+      <li><b>[C]</b> <code>@Configuration</code></li>
+      <li><b>[D]</b> <code>@Repository</code></li>
+    </ul></li>
+  <li>To let the database generate primary keys using an auto-increment column, the <code>@Id</code> field is annotated with <code>@GeneratedValue(strategy = GenerationType.________)</code>.
+    <ul class="opts">
+      <li><b>[A]</b> <code>AUTO_INCREMENT</code></li>
+      <li><b>[B]</b> <code>UUID_RANDOM</code></li>
+      <li><b>[C]</b> <code>IDENTITY</code></li>
+      <li><b>[D]</b> <code>SERIAL</code></li>
+    </ul></li>
+  <li>To load parent entities together with their lazy collection in a single SQL query (and avoid the N+1 problem), a JPQL query uses ________.
+    <ul class="opts">
+      <li><b>[A]</b> <code>JOIN FETCH</code></li>
+      <li><b>[B]</b> <code>GROUP BY</code></li>
+      <li><b>[C]</b> <code>ORDER BY</code></li>
+      <li><b>[D]</b> <code>UNION ALL</code></li>
+    </ul></li>
+  <li>To enable optimistic locking, an entity declares a numeric field annotated with ________, which Hibernate checks and increments on every update.
+    <ul class="opts">
+      <li><b>[A]</b> <code>@Lock</code></li>
+      <li><b>[B]</b> <code>@Version</code></li>
+      <li><b>[C]</b> <code>@Timestamp</code></li>
+      <li><b>[D]</b> <code>@Transient</code></li>
+    </ul></li>
+  <li>In JAX-RS, to bind a URI template variable such as <code>{id}</code> in <code>@Path("/products/{id}")</code> to a method parameter, you use the ________ annotation.
+    <ul class="opts">
+      <li><b>[A]</b> <code>@QueryParam</code></li>
+      <li><b>[B]</b> <code>@FormParam</code></li>
+      <li><b>[C]</b> <code>@HeaderParam</code></li>
+      <li><b>[D]</b> <code>@PathParam</code></li>
+    </ul></li>
+  <li>When a <code>DELETE /api/products/7</code> request succeeds and the server returns no response body, the most appropriate HTTP status code is ________.
+    <ul class="opts">
+      <li><b>[A]</b> 204 No Content</li>
+      <li><b>[B]</b> 201 Created</li>
+      <li><b>[C]</b> 302 Found</li>
+      <li><b>[D]</b> 405 Method Not Allowed</li>
+    </ul></li>
+  <li>If a client sends <code>Content-Type: application/xml</code> to an endpoint annotated only with <code>@Consumes(MediaType.APPLICATION_JSON)</code>, JAX-RS responds with ________.
+    <ul class="opts">
+      <li><b>[A]</b> 406 Not Acceptable</li>
+      <li><b>[B]</b> 400 Bad Request</li>
+      <li><b>[C]</b> 415 Unsupported Media Type</li>
+      <li><b>[D]</b> 501 Not Implemented</li>
+    </ul></li>
+  <li>In Spring Security, the ________ interface defines the method <code>loadUserByUsername(String username)</code> used to retrieve user credentials and authorities during authentication.
+    <ul class="opts">
+      <li><b>[A]</b> <code>AuthenticationEntryPoint</code></li>
+      <li><b>[B]</b> <code>UserDetailsService</code></li>
+      <li><b>[C]</b> <code>PasswordEncoder</code></li>
+      <li><b>[D]</b> <code>SecurityFilterChain</code></li>
+    </ul></li>
+  <li>A JWT signed with the <code>HS256</code> algorithm uses ________ to create and verify the signature.
+    <ul class="opts">
+      <li><b>[A]</b> HMAC with SHA-256 and a single shared secret key</li>
+      <li><b>[B]</b> an RSA private/public key pair</li>
+      <li><b>[C]</b> AES-256 symmetric encryption of the payload</li>
+      <li><b>[D]</b> an MD5 checksum without any key</li>
+    </ul></li>
+  <li>With method security enabled (<code>@EnableMethodSecurity</code>), a service method is restricted to administrators using <code>@PreAuthorize("________")</code>.
+    <ul class="opts">
+      <li><b>[A]</b> <code>permitAll()</code></li>
+      <li><b>[B]</b> <code>isAnonymous()</code></li>
+      <li><b>[C]</b> <code>denyAll('ADMIN')</code></li>
+      <li><b>[D]</b> <code>hasRole('ADMIN')</code></li>
+    </ul></li>
+</ol>
+
+<div class="pb"></div>
+<p><b>Write your answers in the table below.</b></p>
+<table class="grid">
+  <tr><th>Question</th><th>Answer</th><th>Question</th><th>Answer</th></tr>
+  <tr><td>1</td><td></td><td>16</td><td></td></tr>
+  <tr><td>2</td><td></td><td>17</td><td></td></tr>
+  <tr><td>3</td><td></td><td>18</td><td></td></tr>
+  <tr><td>4</td><td></td><td>19</td><td></td></tr>
+  <tr><td>5</td><td></td><td>20</td><td></td></tr>
+  <tr><td>6</td><td></td><td>21</td><td></td></tr>
+  <tr><td>7</td><td></td><td>22</td><td></td></tr>
+  <tr><td>8</td><td></td><td>23</td><td></td></tr>
+  <tr><td>9</td><td></td><td>24</td><td></td></tr>
+  <tr><td>10</td><td></td><td>25</td><td></td></tr>
+  <tr><td>11</td><td></td><td>26</td><td></td></tr>
+  <tr><td>12</td><td></td><td>27</td><td></td></tr>
+  <tr><td>13</td><td></td><td>28</td><td></td></tr>
+  <tr><td>14</td><td></td><td>29</td><td></td></tr>
+  <tr><td>15</td><td></td><td>30</td><td></td></tr>
+</table>
+
+<!-- ===================== PART 3 ===================== -->
+<h2 class="pb">III.&nbsp;&nbsp; PART 3. Fill-in Code &amp; Bug Fixing (40 Points)</h2>
+
+<h3>1.&nbsp; Concurrency &amp; Race Conditions with ExecutorService (10 Points)</h3>
+<p>A student implemented a ticket counter that is accessed by many worker threads at the same time:</p>
+<pre class="code">// === BUGGY CODE ===
+public class TicketCounter {
+    private final int capacity;
+    private volatile int sold = 0;
+
+    public TicketCounter(int capacity) { this.capacity = capacity; }
+
+    public boolean sell() {
+        /* Line 9  */ if (sold &lt; capacity) {
+        /* Line 10 */     sold++;
+        /* Line 11 */     return true;
+        /* Line 12 */ }
+        /* Line 13 */ return false;
+    }
+
+    public int getSold() { return sold; }
+}
+
+public class Main {
+    public static void main(String[] args) {
+        TicketCounter counter = new TicketCounter(500);
+        ExecutorService pool = Executors.newFixedThreadPool(8);
+        /* Line 23 */ for (int i = 0; i &lt; 1000; i++) pool.submit(counter::sell);
+        /* Line 24 */ System.out.println("Sold: " + counter.getSold());
+    }
+}</pre>
+<div class="taskA"><p><b>Task A:</b> Check for Bug<br>Check and identify the two distinct concurrency defects:</p>
+<ol class="q">
+  <li>Bug 1 (Lines 9 &amp; 10): Why can the counter sell more than 500 tickets or lose updates, even though <code>sold</code> is <code>volatile</code>?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+  <li>Bug 2 (Lines 23 &amp; 24): Why is the printed value unreliable, and what is missing in the lifecycle of the <code>ExecutorService</code>?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+</ol></div>
+
+<div class="pb"></div>
+<p><b>Task B:</b> Fill in the Blanks to Fix the Code<br>Complete the template below to make the counter thread-safe and print the correct final result:</p>
+<pre class="code">// === STUDENT FILL-IN-THE-BLANK SOLUTION ===
+public class TicketCounter {
+    private final int capacity;
+    private int sold = 0;
+
+    public TicketCounter(int capacity) { this.capacity = capacity; }
+
+    // [Blank 1.1] Make the check-then-act sequence atomic :
+    public ______________ boolean sell() {
+        if (sold &lt; capacity) { sold++; return true; }
+        return false;
+    }
+
+    // [Blank 1.4] Guarantee visibility of the latest value :
+    public ______________ int getSold() { return sold; }
+}
+
+public static void main(String[] args) throws InterruptedException {
+    TicketCounter counter = new TicketCounter(500);
+    ExecutorService pool = Executors.newFixedThreadPool(8);
+    for (int i = 0; i &lt; 1000; i++) pool.submit(counter::sell);
+
+    // [Blank 1.2] Stop accepting new tasks :
+    _____________________________________________;
+    // [Blank 1.3] Block until all tasks finish (wait at most 10 seconds) :
+    _____________________________________________;
+
+    System.out.println("Sold: " + counter.getSold());   // must print 500
+}</pre>
+<div class="blank">[Blank 1.1] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 1.2] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 1.3] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 1.4] <span class="line"></span></div><div class="line"></div>
+
+<!-- Task 2 -->
+<h3 class="pb">2.&nbsp; Spring Dependency Injection &amp; Bean Scope (10 Points)</h3>
+<p>The following Spring Boot application has two payment gateway implementations and an order service:</p>
+<pre class="code">// === BUGGY CODE ===
+public interface PaymentGateway { void charge(double amount); }
+
+@Component
+public class StripeGateway implements PaymentGateway { /* ... */ }
+
+@Component
+public class PaypalGateway implements PaymentGateway { /* ... */ }
+
+@Service
+public class OrderService {                 // default singleton scope
+    /* Line 11 */ @Autowired
+    /* Line 12 */ private PaymentGateway gateway;
+
+    /* Line 14 */ private double lastTotal;   // shared instance field
+
+    public double checkout(Cart cart) {
+        /* Line 17 */ lastTotal = cart.total();
+        /* Line 18 */ gateway.charge(lastTotal);
+        /* Line 19 */ return lastTotal;
+    }
+}</pre>
+<div class="taskA"><p><b>Task A:</b> Check for Bug<br>Check and identify the two critical defects in <code>OrderService</code>:</p>
+<ol class="q">
+  <li>Bug 1 (Lines 11–12): What exception prevents the application from starting, and why?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+  <li>Bug 2 (Lines 14–19): What production failure occurs when many users call <code>checkout()</code> concurrently, and why?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+</ol></div>
+
+<div class="pb"></div>
+<p><b>Task B:</b> Fill in the Blanks to Fix the Code<br>Refactor the class using constructor injection so that it always uses the Stripe gateway and is thread-safe:</p>
+<pre class="code">// === STUDENT FILL-IN-THE-BLANK SOLUTION ===
+@Service
+public class OrderService {
+
+    // [Blank 2.1] Immutable dependency :
+    ______________________ PaymentGateway gateway;
+
+    // [Blank 2.2] Constructor injection selecting the Stripe implementation :
+    public OrderService(______________________ PaymentGateway gateway) {
+        this.gateway = gateway;
+    }
+
+    public double checkout(Cart cart) {
+        // [Blank 2.3] No shared mutable state :
+        ______________________ = cart.total();
+        gateway.charge(total);
+        return total;
+    }
+}</pre>
+<div class="blank">[Blank 2.1] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 2.2] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 2.3] <span class="line"></span></div><div class="line"></div>
+
+<!-- Task 3 -->
+<h3 class="pb">3.&nbsp; JPA / Hibernate Bidirectional Relationships &amp; N+1 Queries (10 Points)</h3>
+<p>Consider the following Spring Data JPA domain model and service:</p>
+<pre class="code">// === BUGGY CODE ===
+@Entity
+public class Department {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    private String name;
+    @OneToMany(mappedBy = "department")
+    private List&lt;Employee&gt; employees = new ArrayList&lt;&gt;();
+    // getters / setters
+}
+
+@Entity
+public class Employee {
+    @Id @GeneratedValue(strategy = GenerationType.IDENTITY) private Long id;
+    private String name;
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "department_id")
+    private Department department;
+    // constructor / getters / setters
+}
+
+@Service
+public class HrService {
+    // repositories injected via constructor
+    @Transactional
+    public void hire(Long deptId, String name) {
+        Department dept = departmentRepository.findById(deptId).orElseThrow();
+        Employee emp = new Employee(name);
+        /* Line 27 */ dept.getEmployees().add(emp);
+        /* Line 28 */ employeeRepository.save(emp);
+    }
+
+    @Transactional(readOnly = true)
+    public void report() {
+        /* Line 33 */ List&lt;Department&gt; depts = departmentRepository.findAll();
+        /* Line 34 */ for (Department d : depts)
+        /* Line 35 */     System.out.println(d.getEmployees().size());
+    }
+}</pre>
+<div class="taskA"><p><b>Task A:</b> Check for Bug<br>Check and identify the two persistence defects:</p>
+<ol class="q">
+  <li>Bug 1 (Lines 27–28): After <code>hire()</code> commits, what value is stored in the <code>department_id</code> column of the new employee row, and why?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+  <li>Bug 2 (Lines 33–35): With 100 departments, how many SQL <code>SELECT</code> statements does <code>report()</code> execute? Name this performance problem.
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+</ol></div>
+
+<div class="pb"></div>
+<p><b>Task B:</b> Fill in the Blanks to Fix the Code<br>Complete the corrected code below:</p>
+<pre class="code">// === STUDENT FILL-IN-THE-BLANK SOLUTION ===
+@Transactional
+public void hire(Long deptId, String name) {
+    Department dept = departmentRepository.findById(deptId).orElseThrow();
+    Employee emp = new Employee(name);
+    dept.getEmployees().add(emp);
+    // [Blank 3.1] Set the owning side of the relationship :
+    _____________________________________________;
+    employeeRepository.save(emp);
+}
+
+public interface DepartmentRepository extends JpaRepository&lt;Department, Long&gt; {
+    // [Blank 3.2] Load departments and their employees in ONE query :
+    @Query("_____________________________________________________________")
+    List&lt;Department&gt; findAllWithEmployees();
+}</pre>
+<div class="blank">[Blank 3.1] <span class="line"></span></div><div class="line"></div><div class="line"></div>
+<div class="blank">[Blank 3.2] <span class="line"></span></div><div class="line"></div><div class="line"></div>
+
+<!-- Task 4 -->
+<h3 class="pb">4.&nbsp; JAX-RS Resource Retrieval &amp; HTTP Status Codes (10 Points)</h3>
+<p>A student implemented a JAX-RS endpoint to retrieve a single product:</p>
+<pre class="code">// === BUGGY CODE ===
+@Path("/products")
+@Produces(MediaType.APPLICATION_JSON)
+public class ProductResource {
+    private final ProductRepository productRepository;
+
+    public ProductResource(ProductRepository productRepository) {
+        this.productRepository = productRepository;
+    }
+
+    @GET
+    @Path("/{id}")
+    /* Line 12 */ public Product getById(@QueryParam("id") Long id) {
+    /* Line 13 */     return productRepository.findById(id).orElse(null);
+    }
+}</pre>
+<div class="taskA"><p><b>Task A:</b> Check for Bug<br>Check and identify the two REST defects in <code>getById</code>:</p>
+<ol class="q">
+  <li>Bug 1 (Line 12): For the request <code>GET /products/7</code>, what value does <code>id</code> receive, and which annotation is wrong?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+  <li>Bug 2 (Line 13): When the product does not exist, what HTTP status code does JAX-RS actually return, and what status code should be returned according to REST conventions?
+    <div class="ans"><div class="line"></div><div class="line"></div><div class="line"></div></div></li>
+</ol></div>
+
+<div class="pb"></div>
+<p><b>Task B:</b> Fill in the Blanks to Fix the Code<br>Complete the corrected method implementation below:</p>
+<pre class="code">// === STUDENT FILL-IN-THE-BLANK SOLUTION ===
+@GET
+@Path("/{id}")
+// [Blank 4.1] Bind the {id} path segment :
+public Response getById(_____________________ Long id) {
+    return productRepository.findById(id)
+            // [Blank 4.2] 200 OK with the product in the body :
+            .map(product -&gt; ______________________________________)
+            // [Blank 4.3] 404 Not Found when the product is missing :
+            .orElse(______________________________________);
+}</pre>
+<div class="blank">[Blank 4.1] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 4.2] <span class="line"></span></div><div class="line"></div>
+<div class="blank">[Blank 4.3] <span class="line"></span></div><div class="line"></div>
+
+</body>
+</html>

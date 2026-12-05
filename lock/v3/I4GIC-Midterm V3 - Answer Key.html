@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>I4GIC-Midterm V3 - Answer Key</title>
+<style>
+  @page { size: Letter; margin: 0.75in 0.8in; @bottom-center { content: counter(page); font-size: 10pt; } }
+  body { font-family: "Times New Roman", "Liberation Serif", Times, serif; font-size: 11pt; line-height: 1.4; }
+  h1 { text-align: center; font-size: 14pt; margin-bottom: 2px; }
+  .meta { text-align: center; margin-bottom: 12px; color: #a00; font-weight: bold; }
+  h2 { font-size: 12pt; border-bottom: 1px solid #000; margin-top: 18px; }
+  h3 { font-size: 11pt; margin: 14px 0 4px 0; }
+  table { border-collapse: collapse; width: 100%; margin: 6px 0; }
+  th, td { border: 1px solid #000; padding: 4px 6px; vertical-align: top; text-align: left; }
+  th { background: #eee; }
+  td.c { text-align: center; font-weight: bold; width: 50px; }
+  code, pre { font-family: "Consolas", "DejaVu Sans Mono", "Liberation Mono", monospace; font-size: 9.4pt; }
+  pre { border: 1px solid #000; padding: 8px 10px; white-space: pre-wrap; page-break-inside: avoid; background: #f7f7f7; }
+  .pb { page-break-before: always; }
+  .pts { color: #555; font-style: italic; }
+</style>
+</head>
+<body>
+<h1>MIDTERM EXAMINATION – VERSION 3</h1>
+<div class="meta">ANSWER KEY &amp; MARKING SCHEME (CONFIDENTIAL – LECTURER ONLY)</div>
+
+<h2>Part 1 &amp; Part 2 – Multiple Choice (60 pts, 2 pts each)</h2>
+<table>
+<tr><th>Q</th><th>Ans</th><th>Topic / Justification</th><th>Q</th><th>Ans</th><th>Topic / Justification</th></tr>
+<tr><td class="c">1</td><td class="c">C</td><td>run() executes in the caller thread</td><td class="c">16</td><td class="c">B</td><td>Intrinsic lock (monitor)</td></tr>
+<tr><td class="c">2</td><td class="c">A</td><td>volatile = visibility, not atomicity</td><td class="c">17</td><td class="c">D</td><td><code>submit()</code> returns <code>Future&lt;T&gt;</code></td></tr>
+<tr><td class="c">3</td><td class="c">D</td><td><code>newVirtualThreadPerTaskExecutor()</code></td><td class="c">18</td><td class="c">C</td><td>Lock ordering breaks Circular Wait</td></tr>
+<tr><td class="c">4</td><td class="c">B</td><td>IoC: container creates &amp; wires objects</td><td class="c">19</td><td class="c">A</td><td><code>@Qualifier</code></td></tr>
+<tr><td class="c">5</td><td class="c">A</td><td>Prototype: new instance per request</td><td class="c">20</td><td class="c">B</td><td><code>application.properties / .yml</code></td></tr>
+<tr><td class="c">6</td><td class="c">C</td><td>Conditional auto-configuration</td><td class="c">21</td><td class="c">D</td><td><code>@Repository</code> (exception translation)</td></tr>
+<tr><td class="c">7</td><td class="c">D</td><td>N+1: 1 parent query + N child queries</td><td class="c">22</td><td class="c">C</td><td><code>GenerationType.IDENTITY</code></td></tr>
+<tr><td class="c">8</td><td class="c">B</td><td>Dirty checking → automatic UPDATE</td><td class="c">23</td><td class="c">A</td><td><code>JOIN FETCH</code></td></tr>
+<tr><td class="c">9</td><td class="c">A</td><td>mappedBy = inverse side</td><td class="c">24</td><td class="c">B</td><td><code>@Version</code></td></tr>
+<tr><td class="c">10</td><td class="c">C</td><td>PUT: idempotent, not safe</td><td class="c">25</td><td class="c">D</td><td><code>@PathParam</code></td></tr>
+<tr><td class="c">11</td><td class="c">B</td><td>Statelessness: no server session state</td><td class="c">26</td><td class="c">A</td><td>204 No Content</td></tr>
+<tr><td class="c">12</td><td class="c">A</td><td>Validation failure → 400</td><td class="c">27</td><td class="c">C</td><td>415 Unsupported Media Type</td></tr>
+<tr><td class="c">13</td><td class="c">D</td><td>401 unauthenticated vs 403 forbidden</td><td class="c">28</td><td class="c">B</td><td><code>UserDetailsService</code></td></tr>
+<tr><td class="c">14</td><td class="c">C</td><td>Payload is Base64URL, not encrypted</td><td class="c">29</td><td class="c">A</td><td>HMAC-SHA256 + shared secret</td></tr>
+<tr><td class="c">15</td><td class="c">B</td><td>Signature = integrity / authenticity</td><td class="c">30</td><td class="c">D</td><td><code>hasRole('ADMIN')</code></td></tr>
+</table>
+<p class="pts">Answer distribution – Part 1: A×4, B×4, C×4, D×3 · Part 2: A×4, B×4, C×3, D×4.</p>
+
+<h2>Part 3 – Fill-in Code &amp; Bug Fixing (40 pts)</h2>
+<p class="pts">Each task = 10 pts: Task A = 5 pts (2.5 per bug) · Task B = 5 pts (split equally across blanks). Accept equivalent correct answers.</p>
+
+<h3>1. Concurrency &amp; Race Conditions with ExecutorService</h3>
+<table>
+<tr><th style="width:22%">Item</th><th>Expected answer</th></tr>
+<tr><td>Bug 1 (L9–10)</td><td><b>Race condition (check-then-act + non-atomic <code>sold++</code>).</b> Two threads can both pass <code>sold &lt; capacity</code> before either increments (overselling), and <code>sold++</code> is read-modify-write, so concurrent increments are lost. <code>volatile</code> only guarantees visibility, not atomicity / mutual exclusion.</td></tr>
+<tr><td>Bug 2 (L23–24)</td><td>The main thread prints immediately while the pool tasks are still running, so the value is incomplete/random. The executor is never <b><code>shutdown()</code></b> and the code never waits with <b><code>awaitTermination()</code></b> (pool threads also keep the JVM alive).</td></tr>
+<tr><td>Blank 1.1</td><td><code>synchronized</code></td></tr>
+<tr><td>Blank 1.2</td><td><code>pool.shutdown()</code></td></tr>
+<tr><td>Blank 1.3</td><td><code>pool.awaitTermination(10, TimeUnit.SECONDS)</code></td></tr>
+<tr><td>Blank 1.4</td><td><code>synchronized</code> (same monitor → happens-before visibility of <code>sold</code>)</td></tr>
+</table>
+<p class="pts">Also accept: <code>AtomicInteger</code> with a CAS loop / <code>ReentrantLock</code> for 1.1 if the logic is correct; <code>try-with-resources</code> on the executor (Java 19+, <code>close()</code>) replacing 1.2 + 1.3.</p>
+
+<h3>2. Spring Dependency Injection &amp; Bean Scope</h3>
+<table>
+<tr><th style="width:22%">Item</th><th>Expected answer</th></tr>
+<tr><td>Bug 1 (L11–12)</td><td><b><code>NoUniqueBeanDefinitionException</code></b> (wrapped in <code>UnsatisfiedDependencyException</code>): two beans of type <code>PaymentGateway</code> exist (<code>stripeGateway</code>, <code>paypalGateway</code>) and Spring cannot decide which to inject. (Field injection is also poor practice: not final, hidden dependency, hard to unit test.)</td></tr>
+<tr><td>Bug 2 (L14–19)</td><td><code>OrderService</code> is a <b>singleton</b> shared by all request threads; the mutable instance field <code>lastTotal</code> is a <b>race condition</b> – one user's total can overwrite another's, so a customer may be charged / receive the wrong amount.</td></tr>
+<tr><td>Blank 2.1</td><td><code>private final</code></td></tr>
+<tr><td>Blank 2.2</td><td><code>@Qualifier("stripeGateway")</code></td></tr>
+<tr><td>Blank 2.3</td><td><code>double total</code> (local variable – stored on each thread's own stack)</td></tr>
+</table>
+<p class="pts">Also accept for Bug 1 fix discussion: marking <code>StripeGateway</code> with <code>@Primary</code>.</p>
+
+<h3>3. JPA / Hibernate Bidirectional Relationships &amp; N+1</h3>
+<table>
+<tr><th style="width:22%">Item</th><th>Expected answer</th></tr>
+<tr><td>Bug 1 (L27–28)</td><td><code>department_id</code> is saved as <b>NULL</b>. <code>Employee.department</code> is the <b>owning side</b> (has <code>@JoinColumn</code>); <code>Department.employees</code> is the inverse side (<code>mappedBy</code>) and is ignored by Hibernate when writing the foreign key. Only the inverse side was set.</td></tr>
+<tr><td>Bug 2 (L33–35)</td><td><b>101 SELECTs</b>: 1 for <code>findAll()</code> + 1 per department when the lazy <code>employees</code> collection is initialised. This is the <b>N+1 select problem</b>.</td></tr>
+<tr><td>Blank 3.1</td><td><code>emp.setDepartment(dept)</code> (ideally via a helper <code>dept.addEmployee(emp)</code> that sets both sides)</td></tr>
+<tr><td>Blank 3.2</td><td><code>SELECT DISTINCT d FROM Department d LEFT JOIN FETCH d.employees</code></td></tr>
+</table>
+<p class="pts">Also accept for 3.2: <code>@EntityGraph(attributePaths = "employees")</code> on <code>findAll()</code>, or <code>@BatchSize</code> as a partial-credit mitigation.</p>
+
+<h3>4. JAX-RS Resource Retrieval &amp; HTTP Status Codes</h3>
+<table>
+<tr><th style="width:22%">Item</th><th>Expected answer</th></tr>
+<tr><td>Bug 1 (L12)</td><td><code>id</code> is <b><code>null</code></b> because <code>@QueryParam("id")</code> reads <code>?id=…</code> from the query string, but <code>7</code> is a path segment. Must use <b><code>@PathParam("id")</code></b>. (<code>findById(null)</code> then throws an exception → 500.)</td></tr>
+<tr><td>Bug 2 (L13)</td><td>Returning <code>null</code> makes JAX-RS send <b>204 No Content</b>; REST requires <b>404 Not Found</b> for a non-existent resource.</td></tr>
+<tr><td>Blank 4.1</td><td><code>@PathParam("id")</code></td></tr>
+<tr><td>Blank 4.2</td><td><code>Response.ok(product).build()</code></td></tr>
+<tr><td>Blank 4.3</td><td><code>Response.status(Response.Status.NOT_FOUND).build()</code></td></tr>
+</table>
+<p class="pts">Also accept: <code>Response.status(404).build()</code>; throwing <code>new NotFoundException()</code> handled by an <code>ExceptionMapper</code>.</p>
+
+<h2>Changes from Version 2</h2>
+<ul>
+  <li>All 30 multiple-choice questions are new or rewritten (same chapters: Multithreading, Spring, JPA/Hibernate, JAX-RS, Security – 3 conceptual + 3 fill-in per chapter).</li>
+  <li>Part 3 uses four new code scenarios: TicketCounter race condition + ExecutorService lifecycle; Spring ambiguous bean + singleton mutable state; JPA owning side + N+1; JAX-RS <code>@PathParam</code> + 404 handling.</li>
+  <li>Structure and marking are unchanged: 30 + 30 + 40 = 100 points, 90 minutes.</li>
+</ul>
+</body>
+</html>
