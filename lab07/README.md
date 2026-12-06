@@ -642,10 +642,10 @@ left to right direction
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-' ---- Primary actors & actor generalization (left column) ----
-actor "Member" as Member
+' ---- Primary actors & actor generalization (left side) ----
 actor "Student" as Student
 actor "Staff" as Staff
+actor "Member" as Member
 actor "Visitor" as Visitor
 actor "Librarian" as Librarian
 actor "Time" as Time <<time>>
@@ -653,18 +653,14 @@ actor "Time" as Time <<time>>
 Student --|> Member
 Staff   --|> Member
 
-Member -[hidden]down- Visitor
-Visitor -[hidden]down- Librarian
-Librarian -[hidden]down- Time
-
 ' ---- System boundary & use cases ----
 rectangle "Campus Library System" {
+  usecase "UC-12 Request purchase" as UC12
   usecase "UC-01 Borrow book" as UC01
+  usecase "UC-06 View my account" as UC06
+  usecase "UC-04 Pay fine" as UC04
   usecase "UC-02 Return book" as UC02
   usecase "UC-03 Reserve book" as UC03
-  usecase "UC-04 Pay fine" as UC04
-  usecase "UC-06 View my account" as UC06
-  usecase "UC-12 Request purchase" as UC12
   usecase "UC-11 Authenticate" as UC11
   usecase "UC-05 Search catalogue" as UC05
   usecase "UC-07 Manage catalogue" as UC07
@@ -672,37 +668,34 @@ rectangle "Campus Library System" {
   usecase "UC-09 Waive fine" as UC09
   usecase "UC-10 Send due-date reminders" as UC10
 
-  note right of UC02
+  note bottom of UC02
     extension points
       fine outstanding
   end note
 }
 
-' ---- Supporting actors (right column) ----
-actor "University IdP" as IdP <<system>>
+' ---- Supporting actors (right side) ----
 actor "CampusPay" as Pay <<system>>
+actor "University IdP" as IdP <<system>>
 actor "Mail Relay" as Mail <<system>>
 
-IdP -[hidden]down- Pay
-Pay -[hidden]down- Mail
-
-' ---- Primary actor associations (11) ----
+' ---- Primary actor associations (12) ----
 Member -- UC01
+Member -- UC06
+Member -- UC04
 Member -- UC02
 Member -- UC03
-Member -- UC04
 Member -- UC05
-Member -- UC06
 
-Staff -- UC12
+Staff --- UC12
 
-Visitor -- UC05
+Visitor --- UC05
 
-Librarian -- UC07
-Librarian -- UC08
-Librarian -- UC09
+Librarian --- UC07
+Librarian --- UC08
+Librarian --- UC09
 
-Time -- UC10
+Time --- UC10
 
 ' ---- Include relationships: base ..> included (6) ----
 UC01 ..> UC11 : <<include>>
@@ -717,10 +710,10 @@ UC04 ..> UC02 : <<extend>>\n[fine outstanding]
 
 ' ---- Supporting actor associations (5) ----
 UC11 -- IdP
-UC04 -- Pay
-UC02 -- Mail
-UC03 -- Mail
-UC10 -- Mail
+UC04 ---- Pay
+UC02 --- Mail
+UC03 --- Mail
+UC10 ---- Mail
 @enduml
 ```
 
