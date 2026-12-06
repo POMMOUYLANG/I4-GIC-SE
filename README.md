@@ -513,17 +513,13 @@ actor "Visitor" as Visitor
 actor "Librarian" as Librarian
 actor "Time" as Time <<time>>
 
-Member -[hidden]down- Visitor
-Visitor -[hidden]down- Librarian
-Librarian -[hidden]down- Time
-
-' ---- System boundary & goal-level use cases (grouped by actor to avoid crossings) ----
+' ---- System boundary & 10 goal-level use cases (associations only) ----
 rectangle "Campus Library System" {
   usecase "UC-01 Borrow book" as UC01
+  usecase "UC-06 View my account" as UC06
+  usecase "UC-04 Pay fine" as UC04
   usecase "UC-02 Return book" as UC02
   usecase "UC-03 Reserve book" as UC03
-  usecase "UC-04 Pay fine" as UC04
-  usecase "UC-06 View my account" as UC06
   usecase "UC-05 Search catalogue" as UC05
   usecase "UC-07 Manage catalogue" as UC07
   usecase "UC-08 Extend loan" as UC08
@@ -536,16 +532,13 @@ actor "University IdP" as IdP <<system>>
 actor "CampusPay" as Pay <<system>>
 actor "Mail Relay" as Mail <<system>>
 
-IdP -[hidden]down- Pay
-Pay -[hidden]down- Mail
-
-' ---- Primary actor associations ----
+' ---- Primary actor associations (left -> inside) ----
 Member -- UC01
+Member -- UC06
+Member -- UC04
 Member -- UC02
 Member -- UC03
-Member -- UC04
 Member -- UC05
-Member -- UC06
 
 Visitor -- UC05
 
@@ -555,12 +548,12 @@ Librarian -- UC09
 
 Time -- UC10
 
-' ---- Supporting actor associations ----
+' ---- Supporting actor associations (inside -> right) ----
 UC01 -- IdP
+UC06 -- IdP
+UC04 -- IdP
 UC02 -- IdP
 UC03 -- IdP
-UC04 -- IdP
-UC06 -- IdP
 
 UC04 -- Pay
 
