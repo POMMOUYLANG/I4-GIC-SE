@@ -151,7 +151,7 @@ Verified against Slide 23 (*"Checklist for a good use case diagram"*):
 - [x] **1. Boundary named and drawn:** The system subject rectangle is explicitly named `Campus Library System`. Every use case ellipse sits strictly inside the boundary; every actor sits strictly outside; the explicit out-of-scope list is documented in `actors.md`.
 - [x] **2. Every use case is a goal:** All user-goal ellipses (`UC-01`..`UC-10`, `UC-12`) use active `verb + object` naming at Cockburn's sea level ("go for lunch" test); zero UI steps (`Scan card`, `Click borrow`) or internal database/calculation steps appear as ellipses.
 - [x] **3. Actors are external roles:** Primary human/trigger actors (`Member`, `Student`, `Staff`, `Librarian`, `Visitor`, `Time «time»`) sit on the left; supporting external systems (`University IdP`, `CampusPay`, `Mail Relay`) sit on the right marked `<<system>>`. Zero internal components (`Database`), UI channels (`Kiosk`), or personal names (`Bob`) appear.
-- [x] **4. Relationships are rare and right:** Plain associations (**15**) comfortably outnumber `«include»` (**6**) and `«extend»` (**1**) arrows. Every `«include»` points `base ..> included` (`UCxx ..> UC11`), `«extend»` points `extension ..> base` (`UC04 ..> UC02`) with condition `[fine outstanding]` and named extension point, and generalization hollow triangles (`--|>`) sit at the parent `Member`.
+- [x] **4. Relationships are rare and right:** Plain associations (**17**) comfortably outnumber `«include»` (**6**) and `«extend»` (**1**) arrows. Every `«include»` points `base ..> included` (`UCxx ..> UC11`), `«extend»` points `extension ..> base` (`UC04 ..> UC02`) with condition `[fine outstanding]` and named extension point, and generalization hollow triangles (`--|>`) sit at the parent `Member`.
 - [x] **5. Readable in ten seconds:** Contains 12 cleanly grouped ellipses inside `Campus Library System`, `left to right direction`, hidden vertical ordering constraints preventing avoidable line crossings, and consistent naming throughout.
 - [x] **6. Backed by text and ids:** Every ellipse carries a stable `UC-nn` identifier matching `README.md`, `specs/UC-*.md`, `specs/UC-01-borrow-book.feature`, and `traceability.md`; all `.puml` sources pass `plantuml.jar -checkonly` with zero warnings and have matching `.png` exports committed.
 
@@ -1154,9 +1154,9 @@ skinparam packageStyle rectangle
 skinparam shadowing false
 
 ' ---- Primary actors & role hierarchy (left side) ----
-actor "Member" as Member
 actor "Student" as Student
 actor "Staff" as Staff
+actor "Member" as Member
 actor "Visitor\n(anonymous)" as Visitor
 actor "Librarian" as Librarian
 actor "Time\n(06:00 daily)" as Time <<time>>
@@ -1164,18 +1164,14 @@ actor "Time\n(06:00 daily)" as Time <<time>>
 Student --|> Member
 Staff   --|> Member
 
-Member -[hidden]down- Visitor
-Visitor -[hidden]down- Librarian
-Librarian -[hidden]down- Time
-
 ' ---- System subject boundary ----
 rectangle "Campus Library System" {
+  usecase "UC-12 Request purchase" as UC12
   usecase "UC-01 Borrow book" as UC01
+  usecase "UC-06 View my account" as UC06
+  usecase "UC-04 Pay fine" as UC04
   usecase "UC-02 Return book" as UC02
   usecase "UC-03 Reserve book" as UC03
-  usecase "UC-04 Pay fine" as UC04
-  usecase "UC-06 View my account" as UC06
-  usecase "UC-12 Request purchase" as UC12
   usecase "UC-11 Authenticate" as UC11
   usecase "UC-05 Search catalogue" as UC05
   usecase "UC-07 Manage catalogue" as UC07
@@ -1183,7 +1179,7 @@ rectangle "Campus Library System" {
   usecase "UC-09 Waive fine" as UC09
   usecase "UC-10 Send due-date reminders" as UC10
 
-  note right of UC02
+  note bottom of UC02
     extension points
       fine outstanding
   end note
@@ -1195,30 +1191,27 @@ rectangle "Campus Library System" {
 }
 
 ' ---- Supporting external systems (right side) ----
-actor "University IdP" as IdP <<system>>
 actor "CampusPay" as Pay <<system>>
+actor "University IdP" as IdP <<system>>
 actor "Mail Relay" as Mail <<system>>
 
-IdP -[hidden]down- Pay
-Pay -[hidden]down- Mail
-
-' ---- Primary associations (11) ----
+' ---- Primary actor associations (12) ----
 Member -- UC01
+Member -- UC06
+Member -- UC04
 Member -- UC02
 Member -- UC03
-Member -- UC04
 Member -- UC05
-Member -- UC06
 
-Staff -- UC12
+Staff --- UC12
 
-Visitor -- UC05
+Visitor --- UC05
 
-Librarian -- UC07
-Librarian -- UC08
-Librarian -- UC09
+Librarian --- UC07
+Librarian --- UC08
+Librarian --- UC09
 
-Time -- UC10
+Time --- UC10
 
 ' ---- Mandatory shared authentication: base ..> included (6) ----
 UC01 ..> UC11 : <<include>>
@@ -1233,10 +1226,10 @@ UC04 ..> UC02 : <<extend>>\n[fine outstanding]
 
 ' ---- Supporting system associations (5) ----
 UC11 -- IdP
-UC04 -- Pay
-UC02 -- Mail
-UC03 -- Mail
-UC10 -- Mail
+UC04 ---- Pay
+UC02 --- Mail
+UC03 --- Mail
+UC10 ---- Mail
 @enduml
 ```
 
