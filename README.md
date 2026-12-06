@@ -424,27 +424,20 @@ left to right direction
 skinparam packageStyle rectangle
 skinparam shadowing false
 
-' ---- Primary actors (declared first -> drawn on the left) ----
+' ---- Primary actors (declared before boundary -> left column) ----
 actor "Member\n(Student, Staff)" as Member
 actor "Librarian" as Librarian
 actor "Visitor\n(anonymous)" as Visitor
 actor "Time" as Time <<time>>
 
-Member -[hidden]down- Librarian
-Librarian -[hidden]down- Visitor
-Visitor -[hidden]down- Time
-
-' ---- System boundary (no use cases yet in Task 1) ----
+' ---- System boundary (no use cases inside yet in Task 1) ----
 rectangle "Campus Library System" as CLS {
 }
 
-' ---- Supporting actors (declared after -> drawn on the right) ----
+' ---- Supporting actors (declared after boundary -> right column) ----
 actor "University IdP" as IdP <<system>>
 actor "CampusPay" as Pay <<system>>
 actor "Mail Relay" as Mail <<system>>
-
-IdP -[hidden]down- Pay
-Pay -[hidden]down- Mail
 
 ' ---- Context-level interactions ----
 Member -- CLS

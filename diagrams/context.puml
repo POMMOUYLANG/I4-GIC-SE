@@ -1,0 +1,30 @@
+@startuml context
+left to right direction
+skinparam packageStyle rectangle
+skinparam shadowing false
+
+' ---- Primary actors (declared before boundary -> left column) ----
+actor "Member\n(Student, Staff)" as Member
+actor "Librarian" as Librarian
+actor "Visitor\n(anonymous)" as Visitor
+actor "Time" as Time <<time>>
+
+' ---- System boundary (no use cases inside yet in Task 1) ----
+rectangle "Campus Library System" as CLS {
+}
+
+' ---- Supporting actors (declared after boundary -> right column) ----
+actor "University IdP" as IdP <<system>>
+actor "CampusPay" as Pay <<system>>
+actor "Mail Relay" as Mail <<system>>
+
+' ---- Context associations (Primary -- CLS -- Supporting) ----
+Member -- CLS
+Librarian -- CLS
+Visitor -- CLS
+Time -- CLS
+
+CLS -- IdP
+CLS -- Pay
+CLS -- Mail
+@enduml
