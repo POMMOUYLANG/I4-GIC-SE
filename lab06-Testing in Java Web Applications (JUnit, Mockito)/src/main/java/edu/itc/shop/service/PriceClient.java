@@ -7,7 +7,6 @@ import edu.itc.shop.domain.Money;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.http.HttpStatusCode;
 import org.springframework.http.MediaType;
 import org.springframework.stereotype.Component;
 import org.springframework.web.client.ResourceAccessException;
@@ -45,7 +44,7 @@ public class PriceClient {
                     .uri("/prices/{sku}", sku)
                     .accept(MediaType.APPLICATION_JSON)
                     .retrieve()
-                    .onStatus(HttpStatusCode::is5xxServerError, (request, response) -> {
+                    .onStatus(status -> status.is5xxServerError(), (request, response) -> {
                         throw new PriceUnavailableException(
                                 "The price API answered " + response.getStatusCode().value() + " for " + sku);
                     })

@@ -1,7 +1,6 @@
 package edu.itc.se.shop.service;
 
 import edu.itc.se.shop.config.ShopProperties;
-import edu.itc.se.shop.domain.Product;
 import edu.itc.se.shop.repository.ProductRepository;
 import java.util.List;
 import org.springframework.boot.health.contributor.Health;
@@ -27,8 +26,8 @@ public class LowStockHealthIndicator implements HealthIndicator {
     public Health health() {
         int threshold = properties.lowStockThreshold();
         List<String> lowStockProducts = productRepository.findAll().stream()
-                .filter(p -> p.stock() < threshold)
-                .map(Product::name)
+                .filter(p -> p != null && p.stock() < threshold)
+                .map(p -> p.name())
                 .toList();
 
         if (lowStockProducts.isEmpty()) {

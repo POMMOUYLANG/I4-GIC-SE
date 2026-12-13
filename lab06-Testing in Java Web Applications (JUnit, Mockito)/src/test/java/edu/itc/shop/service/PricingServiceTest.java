@@ -60,7 +60,9 @@ class PricingServiceTest {
         List<PriceLine> lines = pricingService.breakdown(Money.of("100.00"), "FR");
 
         assertThat(lines)
-                .extracting(PriceLine::label, PriceLine::amount)
+            .extracting(
+                line -> java.util.Objects.requireNonNull(line).label(),
+                line -> java.util.Objects.requireNonNull(line).amount())
                 .containsExactly(
                         tuple("net", Money.of("100.00")),
                         tuple("VAT 20 %", Money.of("20.00")),
