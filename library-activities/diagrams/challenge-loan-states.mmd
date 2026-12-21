@@ -1,0 +1,12 @@
+stateDiagram-v2
+  [*] --> ACTIVE
+  ACTIVE --> OVERDUE : due date passed
+  OVERDUE --> REMINDED : +3 days / send reminder
+  REMINDED --> FINED : +7 days / start daily fine
+  FINED --> SUSPENDED : +30 days / suspend, invoice
+  ACTIVE --> RETURNED : book returned
+  OVERDUE --> RETURNED : book returned
+  REMINDED --> RETURNED : book returned
+  FINED --> RETURNED : book returned
+  SUSPENDED --> RETURNED : book returned / keep fine
+  RETURNED --> [*]

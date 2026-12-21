@@ -1,0 +1,26 @@
+flowchart TB
+  s@{ shape: f-circ, label: " " }
+  subgraph IR["interruptible region"]
+    direction TB
+    subgraph SYS[System]
+      t1@{ shape: hourglass, label: "due date + 3 days" }
+      t2@{ shape: hourglass, label: "due date + 7 days" }
+      a2(["Start daily fine"])
+      t3@{ shape: hourglass, label: "due date + 30 days" }
+      a3(["Suspend membership"])
+      a4(["Issue lost-book invoice"])
+    end
+    subgraph NS[Notification service]
+      a1(["Send overdue reminder"])
+    end
+    subgraph MEM[Member]
+      ev>"Book returned"]
+    end
+  end
+  a5(["Close overdue case"])
+  e@{ shape: fr-circ, label: " " }
+  wait@{ shape: cross-circ, label: " " }
+
+  s --> t1 --> a1 --> t2 --> a2 --> t3 --> a3 --> a4 --> wait
+  ev -. "⚡" .-> a5 --> e
+  style IR stroke-dasharray: 5 5
