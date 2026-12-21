@@ -1,0 +1,126 @@
+classDiagram
+direction LR
+namespace service {
+  class LoanService {
+    +borrow(memberId: UUID, barcode: String) BorrowResult
+  }
+  class ReturnService {
+    +giveBack(loanId: UUID) Loan
+  }
+  class FineService {
+    +assess(loan: Loan, today: LocalDate) Optional~Fine~
+    +issue(loan: Loan, today: LocalDate) Optional~Fine~
+    +pay(fineId: UUID, token: String) Fine
+  }
+  class NotificationService {
+    +notify(to: Member, n: Notification) void
+    +notifyNextReservation(returned: Copy) void
+    +sendOverdueNotices(today: LocalDate) void
+  }
+  class MemberService {
+    +register(member: Member) Member
+  }
+  class CatalogueService {
+    +exportCatalogue(target: Path) void
+  }
+  class ReportService {
+    +monthlyReport(m: YearMonth) void
+  }
+}
+namespace domain {
+  class Member {
+    <<abstract>>
+    +maxLoans()* int
+    +loanPeriodDays()* int
+    +borrow(copy: Copy, today: LocalDate) BorrowResult
+  }
+  class Student {
+    +maxLoans() int
+    +loanPeriodDays() int
+  }
+  class Staff {
+    +maxLoans() int
+    +loanPeriodDays() int
+  }
+  class LoanRepository {
+    <<interface>>
+  }
+  class LoanQueries {
+    <<interface>>
+    +loansIn(m: YearMonth) List~Loan~
+  }
+  class MemberRepository {
+    <<interface>>
+  }
+  class CopyRepository {
+    <<interface>>
+  }
+  class BookRepository {
+    <<interface>>
+  }
+  class FineRepository {
+    <<interface>>
+  }
+  class ReservationRepository {
+    <<interface>>
+  }
+  class FeePolicy {
+    <<abstract>>
+    +compute(loan: Loan, today: LocalDate) Money
+  }
+  class NotificationChannel {
+    <<interface>>
+  }
+  class PaymentGateway {
+    <<interface>>
+  }
+  class ReportWriter {
+    <<interface>>
+  }
+  class CatalogueExporter {
+    <<interface>>
+  }
+}
+namespace repository {
+  class JpaLoanRepository {
+    <<interface>>
+  }
+}
+namespace infrastructure {
+  class DailyFeePolicy
+  class EmailChannel
+  class SmsChannel
+  class StripePaymentGateway
+  class PdfReportWriter
+  class CsvCatalogueExporter
+}
+
+LoanService --> MemberRepository : members
+LoanService --> CopyRepository : copies
+LoanService --> LoanRepository : loans
+ReturnService --> LoanRepository : loans
+ReturnService --> FineService : fines
+ReturnService --> NotificationService : notifications
+FineService --> FeePolicy : policy
+FineService --> PaymentGateway : gateway
+FineService --> FineRepository : fines
+NotificationService "1" --> "1..*" NotificationChannel : channels
+NotificationService --> ReservationRepository : reservations
+NotificationService --> LoanQueries : overdue
+MemberService --> MemberRepository : members
+MemberService --> NotificationService : welcome
+CatalogueService --> BookRepository : books
+CatalogueService --> CatalogueExporter : exporter
+ReportService --> LoanQueries : loans
+ReportService --> ReportWriter : writer
+
+Member <|-- Student
+Member <|-- Staff
+LoanRepository <|-- JpaLoanRepository
+LoanQueries <|-- JpaLoanRepository
+FeePolicy <|-- DailyFeePolicy
+NotificationChannel <|.. EmailChannel
+NotificationChannel <|.. SmsChannel
+PaymentGateway <|.. StripePaymentGateway
+ReportWriter <|.. PdfReportWriter
+CatalogueExporter <|.. CsvCatalogueExporter

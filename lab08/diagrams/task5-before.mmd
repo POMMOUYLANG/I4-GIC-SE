@@ -1,0 +1,29 @@
+classDiagram
+direction LR
+class LibraryManager {
+  <<service>>
+  +LibraryManager(jdbc: JdbcTemplate, mail: JavaMailSender, sms: TwilioClient, stripe: StripeClient, pdf: PdfWriter)
+  +borrow(memberId: String, barcode: String) void
+  +returnCopy(loanId: String) void
+  +computeFine(loanId: String, today: LocalDate) BigDecimal
+  +chargeFine(fineId: String, cardToken: String) void
+  +sendOverdueNotices() void
+  +exportCatalogueCsv(target: Path) void
+  +printMonthlyReport(m: YearMonth) void
+  +registerMember(form: MemberForm) void
+}
+class JdbcTemplate
+class JavaMailSender
+class TwilioClient
+class StripeClient
+class PdfWriter
+class MemberForm
+
+LibraryManager "1" --> "1" JdbcTemplate : jdbc
+LibraryManager "1" --> "1" JavaMailSender : mail
+LibraryManager "1" --> "1" TwilioClient : sms
+LibraryManager "1" --> "1" StripeClient : stripe
+LibraryManager "1" --> "1" PdfWriter : pdf
+LibraryManager ..> MemberForm
+
+note for LibraryManager "9 operations, 5 technologies, 0 domain types:\nevery arrow lands on a technology class"
