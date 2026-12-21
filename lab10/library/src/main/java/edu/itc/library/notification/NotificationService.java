@@ -25,4 +25,9 @@ public class NotificationService {
         mail.send(msg);
         return CompletableFuture.completedFuture(null);
     }
+
+    @Async
+    public CompletableFuture<Void> notifyReservationCancelled(edu.itc.library.reservation.Reservation r) {
+        return CompletableFuture.completedFuture(null);
+    }
 }

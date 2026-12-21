@@ -11,16 +11,19 @@ import java.time.LocalDate;
 public class Loan {
     @Id @GeneratedValue private Long id;
     @ManyToOne private Member member;
+    @ManyToOne private Copy copy;
     private LocalDate dueDate;
 
     protected Loan() { }
 
-    public Loan(Member member, LocalDate dueDate) {
+    public Loan(Member member, Copy copy, LocalDate dueDate) {
         this.member = member;
+        this.copy = copy;
         this.dueDate = dueDate;
     }
 
     public Long getId() { return id; }
     public Member getMember() { return member; }
+    public Copy getCopy() { return copy; }
     public LocalDate getDueDate() { return dueDate; }
 }

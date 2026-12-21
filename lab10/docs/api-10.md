@@ -1,0 +1,20 @@
+# REST API & Service Signatures (Lab 10)
+
+## REST Endpoints Derived from Boundary Messages (Tasks 1–3)
+
+| Message into boundary | Endpoint | Request body | Success | Failures |
+| :--- | :--- | :--- | :--- | :--- |
+| `borrow(memberId, barcodes)` | `POST /api/loans` | `memberId`, `barcodes[]` | `201` `[LoanDto]` | `400`, `404`, `409` |
+| `returnCopy(barcode)` | `POST /api/returns` | `barcode` | `200` `ReturnDto` | `404`, `409` |
+| `payFine(fineId, card)` | `POST /api/fines/{id}/pay` | `card` | `202` `PaymentDto` | `404`, `422`, `503` |
+| `onFinePaid(ref)` | `POST /webhooks/payments` | `ref`, `status`, `sig` | `200` | `401` |
+| `findById(id)` (query) | `GET /api/loans/{id}` | – | `200` `LoanDto` | `404` |
+
+## `LoanService` Signatures
+
+```java
+List<LoanDto> borrow(Long memberId, List<String> barcodes);
+ReturnDto     returnCopy(String barcode);
+PaymentDto    payFine(Long fineId, Card card);
+void          onFinePaid(String ref);
+```
