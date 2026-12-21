@@ -1,0 +1,79 @@
+classDiagram
+direction LR
+class Book {
+  -isbn: Isbn
+  -title: String
+  -authors: List~String~
+  -publishedYear: int
+}
+class Copy {
+  -barcode: String
+  -shelf: String
+  -status: CopyStatus
+  +markLost() void
+}
+class Member {
+  -name: String
+  -email: Email
+  -phone: String
+}
+class Loan {
+  -borrowedOn: LocalDate
+  -dueOn: LocalDate
+  -returnedOn: LocalDate
+  +isOverdue(today: LocalDate) boolean
+}
+class Reservation {
+  -placedAt: Instant
+  -status: ReservationStatus
+}
+class Fine {
+  -amount: Money
+  -issuedOn: LocalDate
+  -paid: boolean
+  +markPaid() void
+}
+class Librarian {
+  -badgeNo: String
+  -name: String
+}
+class Money {
+  <<record>>
+  -amount: BigDecimal
+  -currency: String
+}
+class Isbn {
+  <<record>>
+  -value: String
+}
+class Email {
+  <<record>>
+  -address: String
+}
+class CopyStatus {
+  <<enumeration>>
+  AVAILABLE
+  ON_LOAN
+  RESERVED
+  LOST
+  WITHDRAWN
+}
+class ReservationStatus {
+  <<enumeration>>
+  WAITING
+  NOTIFIED
+  FULFILLED
+  CANCELLED
+}
+
+Book "1" *-- "1..*" Copy : copies
+Member "1" <--> "0..*" Loan : activeLoans
+Loan "0..*" --> "1" Copy : copy
+Loan "0..*" --> "0..1" Librarian : issuedBy
+Reservation "0..*" --> "1" Book : book
+Reservation "0..3" --> "1" Member : holder
+Fine "0..1" --> "1" Loan : loan
+Member "1" --> "0..*" Fine : openFines
+
+note for Reservation "{ordered} per Book by placedAt: first come, first served"
+note for Loan "returnedOn is optional [0..1]: null while the copy is out"
