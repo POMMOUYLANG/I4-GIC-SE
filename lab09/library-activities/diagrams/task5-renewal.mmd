@@ -1,0 +1,51 @@
+flowchart TB
+  subgraph MB[Member]
+    s@{ shape: f-circ, label: " " }
+    a1(["Request renewal"])
+    a4(["Pay outstanding fines"])
+  end
+  subgraph FD[Front desk]
+    a3(["Refuse renewal"])
+    eRej@{ shape: fr-circ, label: " " }
+  end
+  subgraph SY[System]
+    a2(["Load membership"])
+    d1{" "}
+    d2{" "}
+    m1{" "}
+    d3{" "}
+    a5(["Apply student fee"])
+    a6(["Apply staff fee"])
+    a7(["Apply external fee"])
+    m2{" "}
+    d4{" "}
+    m3{" "}
+    f@{ shape: fork, label: " " }
+    a9(["Extend expiry by 12 months"])
+    a10(["Issue receipt"])
+    a11(["Send confirmation email"])
+    j@{ shape: fork, label: " " }
+    eOk@{ shape: fr-circ, label: " " }
+  end
+  subgraph PP[Payment provider]
+    a8(["Collect payment"])
+  end
+
+  s --> a1 --> a2 --> d1
+  d1 -->|"[account suspended]"| a3 --> eRej
+  d1 -->|"[else]"| d2
+  d2 -->|"[outstanding fines > 0]"| a4 --> m1
+  d2 -->|"[else]"| m1
+  m1 --> d3
+  d3 -->|"[STUDENT]"| a5 --> m2
+  d3 -->|"[STAFF]"| a6 --> m2
+  d3 -->|"[EXTERNAL]"| a7 --> m2
+  m2 --> d4
+  d4 -->|"[fee > 0]"| a8 --> m3
+  d4 -->|"[fee = 0]"| m3
+  a8 -. "PaymentDeclinedException" .-> a3
+  m3 --> f
+  f --> a9 --> j
+  f --> a10 --> j
+  f --> a11 --> j
+  j --> eOk
