@@ -1,0 +1,31 @@
+flowchart TB
+  subgraph M[Member]
+    a7(["Collect book within 3 days"])
+  end
+  subgraph L[Librarian]
+    a6(["Place copy on hold shelf"])
+    a8(["Register loan"])
+  end
+  subgraph S[System]
+    s@{ shape: f-circ, label: " " }
+    m0{" "}
+    a1(["Match returned copy to oldest reservation"])
+    f@{ shape: fork, label: " " }
+    a3(["Set copy status ON_HOLD"])
+    a4(["Log fulfilment event"])
+    j@{ shape: fork, label: " " }
+    d{" "}
+    a9(["Release hold"])
+    e@{ shape: fr-circ, label: " " }
+  end
+  subgraph N[Notification service]
+    a2(["Send pickup notification"])
+  end
+
+  s --> m0 --> a1 --> f
+  f --> a2 --> j
+  f --> a3 --> j
+  f --> a4 --> j
+  j --> a6 --> a7 --> d
+  d -->|"[collected]"| a8 --> e
+  d -->|"[not collected]"| a9 --> m0
