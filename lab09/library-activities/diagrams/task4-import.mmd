@@ -1,0 +1,31 @@
+flowchart TD
+  classDef obj fill:#fff,stroke:#333,stroke-width:1px
+  s@{ shape: f-circ, label: " " }
+  a1(["Open CSV file"])
+  o1["File"]:::obj
+
+  subgraph IR["interruptible region"]
+    direction TB
+    subgraph EX["«iterative» for each row"]
+      a2(["Parse row"])
+      o2["Record"]:::obj
+      a3(["Validate record"])
+      a4(["Create book"])
+      o3["Book"]:::obj
+      a5(["Save book"])
+      h(["Record error and skip row"])
+    end
+    c>"Cancel import"]
+  end
+
+  a6(["Write import summary"])
+  e@{ shape: fr-circ, label: " " }
+  a7(["Roll back current batch"])
+  x@{ shape: cross-circ, label: " " }
+
+  s --> a1 --> o1 --> a2 --> o2 --> a3 --> a4 --> o3 --> a5
+  a3 -. "InvalidRecordException" .-> h
+  EX --> a6 --> e
+  c -. "⚡" .-> a7 --> x
+
+  style IR stroke-dasharray: 5 5
