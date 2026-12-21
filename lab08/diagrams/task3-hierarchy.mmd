@@ -1,0 +1,136 @@
+classDiagram
+direction TB
+class Member {
+  <<abstract>>
+  -name: String
+  -email: Email
+  -phone: String
+  -preference: ContactPreference
+  +maxLoans()* int
+  +loanPeriodDays()* int
+  +canBorrow() boolean
+}
+class Student {
+  -studentNo: String
+  -programme: String
+  +maxLoans() int
+  +loanPeriodDays() int
+}
+class Staff {
+  -department: String
+  +maxLoans() int
+  +loanPeriodDays() int
+}
+class Book {
+  -isbn: Isbn
+  -title: String
+  -authors: List~String~
+  -publishedYear: int
+}
+class Copy {
+  -barcode: String
+  -shelf: String
+  -status: CopyStatus
+  +markLost() void
+}
+class Loan {
+  -borrowedOn: LocalDate
+  -dueOn: LocalDate
+  -returnedOn: LocalDate
+  +isOverdue(today: LocalDate) boolean
+  +daysLate(today: LocalDate) long
+}
+class Fine {
+  -amount: Money
+  -issuedOn: LocalDate
+  -paid: boolean
+  +markPaid() void
+}
+class Reservation {
+  -placedAt: Instant
+  -status: ReservationStatus
+}
+class Librarian {
+  -badgeNo: String
+  -name: String
+}
+class ContactPreference {
+  <<enumeration>>
+  EMAIL
+  SMS
+}
+class Notification {
+  <<record>>
+  -subject: String
+  -body: String
+}
+class Receipt {
+  <<record>>
+  -reference: String
+  -amount: Money
+}
+class NotificationChannel {
+  <<interface>>
+  +send(to: Member, n: Notification) void
+  +supports(pref: ContactPreference) boolean
+}
+class EmailChannel {
+  +send(to: Member, n: Notification) void
+  +supports(pref: ContactPreference) boolean
+}
+class SmsChannel {
+  +send(to: Member, n: Notification) void
+  +supports(pref: ContactPreference) boolean
+}
+class NotificationService {
+  +notify(to: Member, n: Notification) void
+}
+class FeePolicy {
+  <<abstract>>
+  +compute(loan: Loan, today: LocalDate) Money
+  #fee(daysLate: long)* Money
+  #cap()* Money
+}
+class DailyFeePolicy {
+  #fee(daysLate: long) Money
+  #cap() Money
+}
+class FlatFeePolicy {
+  #fee(daysLate: long) Money
+  #cap() Money
+}
+class PaymentGateway {
+  <<interface>>
+  +charge(amount: Money, token: String) Receipt
+}
+class StripePaymentGateway {
+  +charge(amount: Money, token: String) Receipt
+}
+class FineService {
+  +assess(loan: Loan, today: LocalDate) Optional~Fine~
+  +pay(fine: Fine, token: String) Receipt
+}
+
+Member <|-- Student
+Member <|-- Staff
+NotificationChannel <|.. EmailChannel
+NotificationChannel <|.. SmsChannel
+FeePolicy <|-- DailyFeePolicy
+FeePolicy <|-- FlatFeePolicy
+PaymentGateway <|.. StripePaymentGateway
+
+Book "1" *-- "1..*" Copy : copies
+Member "1" <--> "0..*" Loan : activeLoans
+Loan "0..*" --> "1" Copy : copy
+Loan "0..*" --> "0..1" Librarian : issuedBy
+Reservation "0..*" --> "1" Book : book
+Reservation "0..3" --> "1" Member : holder
+Fine "0..1" --> "1" Loan : loan
+Member "1" --> "0..*" Fine : openFines
+NotificationService "1" --> "1..*" NotificationChannel : channels
+FineService "1" --> "1" FeePolicy : policy
+FineService "1" --> "1" PaymentGateway : gateway
+
+note for FeePolicy "compute() is final (template method):\nfixed steps, variable amounts"
+note for Student "5 loans, 14 days"
+note for Staff "10 loans, 30 days"
