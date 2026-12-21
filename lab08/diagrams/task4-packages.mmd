@@ -1,0 +1,123 @@
+classDiagram
+direction LR
+namespace web {
+  class LoanController {
+    +borrow(req: BorrowRequest) LoanDto
+    +giveBack(loanId: UUID) LoanDto
+  }
+  class MemberController {
+    +register(req: RegisterMemberRequest) MemberDto
+  }
+  class BorrowRequest {
+    <<record>>
+    -memberId: UUID
+    -barcode: String
+  }
+  class LoanDto {
+    <<record>>
+    -id: UUID
+    -barcode: String
+    -dueOn: LocalDate
+  }
+}
+namespace service {
+  class LoanService {
+    +borrow(memberId: UUID, barcode: String) BorrowResult
+    +giveBack(loanId: UUID) Loan
+  }
+  class FineService {
+    +assess(loan: Loan, today: LocalDate) Optional~Fine~
+    +pay(fineId: UUID, token: String) Fine
+  }
+  class NotificationService {
+    +notify(to: Member, n: Notification) void
+  }
+}
+namespace domain {
+  class Member {
+    <<abstract>>
+    +borrow(copy: Copy, today: LocalDate) BorrowResult
+  }
+  class Student
+  class Staff
+  class Book
+  class Copy
+  class Loan
+  class Fine
+  class Reservation
+  class BorrowResult {
+    <<sealed interface>>
+  }
+  class LoanRepository {
+    <<interface>>
+    +save(l: Loan) Loan
+    +findOverdue(today: LocalDate) List~Loan~
+  }
+  class MemberRepository {
+    <<interface>>
+  }
+  class CopyRepository {
+    <<interface>>
+  }
+  class FineRepository {
+    <<interface>>
+  }
+  class NotificationChannel {
+    <<interface>>
+  }
+  class PaymentGateway {
+    <<interface>>
+  }
+  class FeePolicy {
+    <<abstract>>
+  }
+}
+namespace repository {
+  class JpaLoanRepository {
+    <<interface>>
+  }
+  class JpaMemberRepository {
+    <<interface>>
+  }
+  class JpaCopyRepository {
+    <<interface>>
+  }
+  class JpaFineRepository {
+    <<interface>>
+  }
+}
+namespace infrastructure {
+  class EmailChannel
+  class SmsChannel
+  class StripePaymentGateway
+}
+
+LoanController --> LoanService : loanService
+MemberController ..> MemberRepository
+LoanController ..> BorrowRequest
+LoanController ..> LoanDto
+
+LoanService --> LoanRepository : loans
+LoanService --> MemberRepository : members
+LoanService --> CopyRepository : copies
+LoanService --> FineService : fines
+FineService --> FeePolicy : policy
+FineService --> PaymentGateway : gateway
+FineService --> FineRepository : repo
+NotificationService "1" --> "1..*" NotificationChannel : channels
+
+Member <|-- Student
+Member <|-- Staff
+Book "1" *-- "1..*" Copy : copies
+Member "1" <--> "0..*" Loan : activeLoans
+Loan "0..*" --> "1" Copy : copy
+Fine "0..1" --> "1" Loan : loan
+Reservation "0..*" --> "1" Book : book
+
+LoanRepository <|-- JpaLoanRepository
+MemberRepository <|-- JpaMemberRepository
+CopyRepository <|-- JpaCopyRepository
+FineRepository <|-- JpaFineRepository
+NotificationChannel <|.. EmailChannel
+NotificationChannel <|.. SmsChannel
+PaymentGateway <|.. StripePaymentGateway

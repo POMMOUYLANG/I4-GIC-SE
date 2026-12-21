@@ -1,33 +1,44 @@
 package edu.itc.library.domain;
 
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.persistence.*;
+import java.util.*;
 
+@Entity
 public class Book {
-    private final Isbn isbn;
-    private final String title;
-    private final List<Copy> copies = new ArrayList<>();
+    @Id
+    private String isbn;
+    private String title;
 
-    public Book(Isbn isbn, String title) {
-        this.isbn = isbn;
+    @ElementCollection
+    private List<String> authors = new ArrayList<>();
+
+    private int publishedYear;
+
+    @OneToMany(cascade = CascadeType.ALL, orphanRemoval = true)
+    @JoinColumn(name = "book_isbn", nullable = false)
+    private List<Copy> copies = new ArrayList<>();
+
+    protected Book() {}
+
+    public Book(String isbn, String title) {
+        this.isbn = new Isbn(isbn).value();
         this.title = title;
     }
 
     public Copy addCopy(String barcode, String shelf) {
-        Copy copy = new Copy(barcode, shelf);
-        copies.add(copy);
-        return copy;
-    }
-
-    public Isbn isbn() {
-        return isbn;
-    }
-
-    public String title() {
-        return title;
+        Copy c = new Copy(barcode, shelf);
+        copies.add(c);
+        return c;
     }
 
     public List<Copy> copies() {
         return List.copyOf(copies);
     }
+
+    public long availableCopies() {
+        return copies.stream().filter(c -> c.status() == CopyStatus.AVAILABLE).count();
+    }
+
+    public String isbn() { return isbn; }
+    public String title() { return title; }
 }

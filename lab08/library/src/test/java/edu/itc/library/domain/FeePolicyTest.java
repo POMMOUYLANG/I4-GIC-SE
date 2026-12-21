@@ -1,8 +1,9 @@
 package edu.itc.library.domain;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 
 import java.time.LocalDate;
+import java.util.UUID;
 import org.junit.jupiter.api.Test;
 
 class FeePolicyTest {
@@ -14,9 +15,12 @@ class FeePolicyTest {
     final Loan loan = studentLoan();
 
     private static Loan studentLoan() {
-        Member ann = new Student("Ann", new Email("ann@itc.edu"), "S-1001", "CS");
-        Copy copy = new Book(new Isbn("978-0134685991"), "Effective Java").addCopy("BC-1", "A1");
-        return new Loan(ann, copy, BORROWED, DUE);
+        Member ann = new Student(UUID.randomUUID(), "Ann", new Email("ann@itc.edu"), "S-1001");
+        Copy copy = new Book("978-0134685991", "Effective Java").addCopy("BC-1", "A1");
+        return switch (ann.borrow(copy, BORROWED)) {
+            case Borrowed b -> b.loan();
+            case Rejected r -> fail(r.reason());
+        };
     }
 
     @Test

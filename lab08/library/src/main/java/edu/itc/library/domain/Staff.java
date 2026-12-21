@@ -1,10 +1,16 @@
 package edu.itc.library.domain;
 
-public class Staff extends Member {
-    private final String department;
+import jakarta.persistence.Entity;
+import java.util.UUID;
 
-    public Staff(String name, Email email, String department) {
-        super(name, email);
+@Entity
+public class Staff extends Member {
+    private String department;
+
+    protected Staff() {}
+
+    public Staff(UUID id, String name, Email email, String department) {
+        super(id, name, email);
         this.department = department;
     }
 
@@ -18,7 +24,5 @@ public class Staff extends Member {
         return 30;
     }
 
-    public String department() {
-        return department;
-    }
+    public String department() { return department; }
 }

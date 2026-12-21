@@ -1,13 +1,18 @@
 package edu.itc.library.domain;
 
-public class Student extends Member {
-    private final String studentNo;
-    private final String programme;
+import jakarta.persistence.Entity;
+import java.util.UUID;
 
-    public Student(String name, Email email, String studentNo, String programme) {
-        super(name, email);
+@Entity
+public class Student extends Member {
+    private String studentNo;
+    private String programme;
+
+    protected Student() {}
+
+    public Student(UUID id, String name, Email email, String studentNo) {
+        super(id, name, email);
         this.studentNo = studentNo;
-        this.programme = programme;
     }
 
     @Override
@@ -20,11 +25,6 @@ public class Student extends Member {
         return 14;
     }
 
-    public String studentNo() {
-        return studentNo;
-    }
-
-    public String programme() {
-        return programme;
-    }
+    public String studentNo() { return studentNo; }
+    public String programme() { return programme; }
 }

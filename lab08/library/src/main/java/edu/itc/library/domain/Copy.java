@@ -1,28 +1,39 @@
 package edu.itc.library.domain;
 
+import jakarta.persistence.*;
+
+@Entity
 public class Copy {
-    private final String barcode;
-    private final String shelf;
+    @Id
+    private String barcode;
+    private String shelf;
+
+    @Enumerated(EnumType.STRING)
     private CopyStatus status = CopyStatus.AVAILABLE;
 
-    public Copy(String barcode, String shelf) {
+    protected Copy() {}
+
+    Copy(String barcode, String shelf) {
         this.barcode = barcode;
         this.shelf = shelf;
     }
 
+    public void markOnLoan() {
+        if (status != CopyStatus.AVAILABLE && status != CopyStatus.RESERVED) {
+            throw new IllegalStateException("copy " + barcode + " is " + status);
+        }
+        status = CopyStatus.ON_LOAN;
+    }
+
+    public void markAvailable() {
+        status = CopyStatus.AVAILABLE;
+    }
+
     public void markLost() {
-        this.status = CopyStatus.LOST;
+        status = CopyStatus.LOST;
     }
 
-    public String barcode() {
-        return barcode;
-    }
-
-    public String shelf() {
-        return shelf;
-    }
-
-    public CopyStatus status() {
-        return status;
-    }
+    public CopyStatus status() { return status; }
+    public String barcode() { return barcode; }
+    public String shelf() { return shelf; }
 }

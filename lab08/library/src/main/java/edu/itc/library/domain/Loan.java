@@ -1,16 +1,32 @@
 package edu.itc.library.domain;
 
+import jakarta.persistence.*;
 import java.time.LocalDate;
 import java.time.temporal.ChronoUnit;
+import java.util.UUID;
 
+@Entity
 public class Loan {
-    private final Member member;
-    private final Copy copy;
-    private final LocalDate borrowedOn;
-    private final LocalDate dueOn;
+    @Id
+    private UUID id;
+
+    @ManyToOne(optional = false)
+    private Member member;
+
+    @ManyToOne(optional = false)
+    private Copy copy;
+
+    @ManyToOne
+    private Librarian issuedBy;
+
+    private LocalDate borrowedOn;
+    private LocalDate dueOn;
     private LocalDate returnedOn;
 
-    public Loan(Member member, Copy copy, LocalDate borrowedOn, LocalDate dueOn) {
+    protected Loan() {}
+
+    Loan(UUID id, Member member, Copy copy, LocalDate borrowedOn, LocalDate dueOn) {
+        this.id = id;
         this.member = member;
         this.copy = copy;
         this.borrowedOn = borrowedOn;
@@ -25,23 +41,15 @@ public class Loan {
         return ChronoUnit.DAYS.between(dueOn, today);
     }
 
-    public Member member() {
-        return member;
+    public void close(LocalDate today) {
+        returnedOn = today;
+        copy.markAvailable();
     }
 
-    public Copy copy() {
-        return copy;
-    }
-
-    public LocalDate borrowedOn() {
-        return borrowedOn;
-    }
-
-    public LocalDate dueOn() {
-        return dueOn;
-    }
-
-    public LocalDate returnedOn() {
-        return returnedOn;
-    }
+    public UUID id() { return id; }
+    public Member member() { return member; }
+    public Copy copy() { return copy; }
+    public LocalDate borrowedOn() { return borrowedOn; }
+    public LocalDate dueOn() { return dueOn; }
+    public LocalDate returnedOn() { return returnedOn; }
 }

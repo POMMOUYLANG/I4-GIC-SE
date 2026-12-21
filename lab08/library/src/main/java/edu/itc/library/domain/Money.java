@@ -1,9 +1,11 @@
 package edu.itc.library.domain;
 
+import jakarta.persistence.Embeddable;
 import java.math.BigDecimal;
 import java.math.RoundingMode;
 import java.util.Objects;
 
+@Embeddable
 public record Money(BigDecimal amount, String currency) {
     public static final Money ZERO = Money.of("0.00");
 

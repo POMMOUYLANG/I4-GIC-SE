@@ -1,14 +1,36 @@
 package edu.itc.library.domain;
 
-import java.util.ArrayList;
-import java.util.List;
+import jakarta.persistence.*;
+import java.time.LocalDate;
+import java.util.*;
 
+@Entity
+@Inheritance(strategy = InheritanceType.JOINED)
 public abstract class Member {
-    private final String name;
-    private final Email email;
-    private final List<Loan> activeLoans = new ArrayList<>();
+    @Id
+    private UUID id;
+    private String name;
 
-    protected Member(String name, Email email) {
+    @Embedded
+    @AttributeOverride(name = "address", column = @Column(name = "email"))
+    private Email email;
+
+    private String phone;
+
+    @Enumerated(EnumType.STRING)
+    private ContactPreference preference = ContactPreference.EMAIL;
+
+    @OneToMany(mappedBy = "member")
+    private List<Loan> loans = new ArrayList<>();
+
+    @OneToMany
+    @JoinColumn(name = "member_id")
+    private List<Fine> fines = new ArrayList<>();
+
+    protected Member() {}
+
+    protected Member(UUID id, String name, Email email) {
+        this.id = id;
         this.name = name;
         this.email = email;
     }
@@ -17,19 +39,45 @@ public abstract class Member {
 
     public abstract int loanPeriodDays();
 
-    public boolean canBorrow() {
-        return activeLoans.size() < maxLoans();
-    }
-
     public List<Loan> activeLoans() {
-        return List.copyOf(activeLoans);
+        return loans.stream().filter(l -> l.returnedOn() == null).toList();
     }
 
-    public String name() {
-        return name;
+    public List<Fine> openFines() {
+        return fines.stream().filter(f -> !f.paid()).toList();
     }
 
-    public Email email() {
-        return email;
+    public boolean canBorrow() {
+        return activeLoans().size() < maxLoans() && openFines().isEmpty();
     }
+
+    public BorrowResult borrow(Copy copy, LocalDate today) {
+        if (activeLoans().size() >= maxLoans()) {
+            return new Rejected("loan limit " + maxLoans() + " reached");
+        }
+        if (copy.status() != CopyStatus.AVAILABLE) {
+            return new Rejected("copy not available");
+        }
+        if (!openFines().isEmpty()) {
+            return new Rejected("unpaid fines");
+        }
+        Loan loan = new Loan(UUID.randomUUID(), this, copy, today, today.plusDays(loanPeriodDays()));
+        copy.markOnLoan();
+        loans.add(loan);
+        return new Borrowed(loan);
+    }
+
+    public void addFine(Fine fine) {
+        fines.add(fine);
+    }
+
+    public void preferContact(ContactPreference preference) {
+        this.preference = preference;
+    }
+
+    public UUID id() { return id; }
+    public String name() { return name; }
+    public Email email() { return email; }
+    public String phone() { return phone; }
+    public ContactPreference preference() { return preference; }
 }
