@@ -1,0 +1,49 @@
+%% sd ReserveCollectOrExpire
+sequenceDiagram
+  actor M as Member
+  participant RC as ReservationController
+  participant RS as ReservationService
+  participant RR as ReservationRepository
+  participant NS as NotificationService
+  participant EJ as ReservationExpiryJob
+  participant LS as LoanService
+
+  Note over M,RC: ref: Authenticate (Lab-05), JWT filter not redrawn
+  M->>+RC: POST /api/reservations (copyId)
+  RC->>+RS: reserve(memberId, copyId)
+  create participant R as r : Reservation
+  RS->>R: new Reservation(member, copy)
+  RS->>+RR: save(r)
+  RR-->>-RS: r
+  RS-->>-RC: ReservationDto(WAITING, position)
+  RC-->>-M: 201 Created
+
+  Note over M,LS: later: the copy is returned (UC-3, t3-return-with-fine)
+  LS->>+RS: onCopyReturned(copy)
+  RS->>+RR: findNextWaiting(copy)
+  RR-->>-RS: Optional[r]
+  RS->>R: markNotified(expiresAt = now + 48h)
+  RS-)NS: notifyAvailable(r)
+  RS-->>-LS: void
+  Note over M,NS: duration constraint {0..48h} from notifyAvailable to collect
+
+  alt collected within 48h
+    M->>+RC: POST /api/reservations/{id}/collect
+    RC->>+RS: collect(id)
+    RS->>+LS: borrow(memberId, [barcode])
+    LS-->>-RS: List of LoanDto
+    RS->>R: fulfil()
+    RS-->>-RC: LoanDto(dueDate)
+    RC-->>-M: 201 Created
+  else not collected within 48h
+    Note over EJ: found message: @Scheduled timer, every 60 s
+    EJ->>+RR: findNotifiedBefore(now - 48h)
+    RR-->>-EJ: List of Reservation
+    EJ->>+RS: expire(id)
+    destroy R
+    RS-xR: expire()
+    RS->>+RR: findNextWaiting(copy)
+    RR-->>-RS: Optional[next]
+    RS-)NS: notifyAvailable(next)
+    RS-->>-EJ: void
+  end

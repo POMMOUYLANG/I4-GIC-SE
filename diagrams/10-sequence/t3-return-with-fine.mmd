@@ -1,0 +1,51 @@
+%% sd ReturnWithFine (UC-3 late return + online payment)
+sequenceDiagram
+  actor M as Member
+  participant RC as ReturnController
+  participant LS as LoanService
+  participant CR as CopyRepository
+  participant LR as LoanRepository
+  participant FR as FineRepository
+  participant NS as NotificationService
+  participant PG as PaymentGateway
+  actor PP as Payment provider
+  participant WH as PaymentWebhookController
+
+  M->>+RC: POST /api/returns (barcode)
+  RC->>+LS: returnCopy(barcode)
+  LS->>+CR: findByBarcode(barcode)
+  CR-->>-LS: Optional[copy]
+  LS->>+LR: findOpenByCopy(copy)
+  LR-->>-LS: Optional[loan]
+  LS->>LS: loan.close(today)
+  alt loan.daysLate() > 0
+    create participant F as fine : Fine
+    LS->>F: new Fine(loan, amount)
+    LS->>+FR: save(fine)
+    FR-->>-LS: fine
+    par notify member
+      LS-)NS: sendFineNotice(fine)
+    and release copy
+      LS->>LS: copy.markAvailable()
+    end
+  else loan.daysLate() == 0
+    LS->>LS: copy.markAvailable()
+  end
+  LS-->>-RC: ReturnDto(fineAmount)
+  RC-->>-M: 200 OK
+
+  Note over M,WH: later, from the fine notice e-mail (duration constraint t < 24h)
+
+  M->>+RC: POST /api/fines/7/pay (card)
+  RC->>+LS: payFine(7, card)
+  LS->>+PG: charge(card, amount)
+  PG-->>-LS: PaymentResult(PENDING, ref)
+  LS-->>-RC: PaymentDto(PENDING)
+  RC-->>-M: 202 Accepted
+
+  PP-)+WH: POST /webhooks/payments (ref, status)
+  Note over WH: verify signature first<br/>idempotent per ref (providers retry)
+  WH->>+LS: onFinePaid(ref)
+  LS->>F: markPaid(ref)
+  LS-->>-WH: void
+  WH-->>-PP: 200 OK

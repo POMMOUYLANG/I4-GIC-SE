@@ -1,0 +1,28 @@
+%% sd PayFineWithRetries
+sequenceDiagram
+  participant LS as LoanService
+  participant PG as PaymentGateway
+  actor PP as Payment provider
+  participant WH as PaymentWebhookController
+  participant FR as FineRepository
+  participant F as fine : Fine
+
+  LS->>+PG: charge(card, amount)
+  loop attempt 1..3 while timeout
+    PG->>PG: attempt(request, n)
+    PG-)PP: POST /charges (request, idempotencyKey)
+  end
+  PG-->>-LS: PaymentResult(PENDING, ref)
+
+  PP-)+WH: POST /webhooks/payments (ref, status, sig)
+  WH->>+LS: onFinePaid(ref)
+  critical @Transactional + unique(paymentRef)
+    LS->>+FR: findByIdForUpdate(fineId)
+    FR-->>-LS: fine
+    LS->>F: markPaid(ref)
+  option fine already PAID with the same ref
+    LS->>LS: ignore (idempotent no-op)
+  end
+  LS-->>-WH: void
+  WH-->>-PP: 200 OK
+  Note over PP,F: neg: a second webhook with the same ref must NOT create a second payment

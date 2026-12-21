@@ -1,0 +1,23 @@
+%% sd BorrowBook (UC-2 main scenario)
+sequenceDiagram
+  actor M as Member
+  participant BC as BorrowController
+  participant LS as LoanService
+  participant MR as MemberRepository
+  participant CR as CopyRepository
+  participant LR as LoanRepository
+
+  Note over M,LR: sd BorrowBook (UC-2 main scenario)
+  M->>+BC: POST /api/loans (memberId, barcode)
+  BC->>+LS: borrow(memberId, barcode)
+  LS->>+MR: findById(memberId)
+  MR-->>-LS: Optional[member]
+  LS->>+CR: findByBarcode(barcode)
+  CR-->>-LS: Optional[copy]
+  LS->>LS: copy.isAvailable() = true
+  LS->>LS: copy.markBorrowed()
+  Note right of LS: copy is already held by the service,<br/>so its operations are self-calls<br/>(no copy : Copy lifeline needed)
+  LS->>+LR: save(new Loan(member, copy, due))
+  LR-->>-LS: loan
+  LS-->>-BC: LoanDto(dueDate)
+  BC-->>-M: 201 Created

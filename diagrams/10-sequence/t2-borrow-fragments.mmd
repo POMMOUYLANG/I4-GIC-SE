@@ -1,0 +1,40 @@
+%% sd BorrowBooks (UC-2 with extensions)
+sequenceDiagram
+  actor M as Member
+  participant BC as BorrowController
+  participant LS as LoanService
+  participant MR as MemberRepository
+  participant CR as CopyRepository
+  participant LR as LoanRepository
+  participant RR as ReservationRepository
+  participant NS as NotificationService
+
+  M->>+BC: POST /api/loans (memberId, barcodes[])
+  BC->>+LS: borrow(memberId, barcodes)
+  LS->>+MR: findById(memberId)
+  MR-->>-LS: Optional[member]
+  alt member.activeLoans() >= member.maxLoans
+    LS-->>BC: throw LoanLimitExceededException
+    BC-->>M: 409 Conflict
+  else member.activeLoans() < member.maxLoans
+    loop for each barcode in barcodes
+      LS->>+CR: findByBarcode(barcode)
+      CR-->>-LS: Optional[copy]
+      alt copy.isAvailable()
+        LS->>LS: copy.markBorrowed()
+        LS->>+LR: save(new Loan(member, copy, due))
+        LR-->>-LS: loan
+      else !copy.isAvailable()
+        LS-->>BC: throw CopyNotAvailableException(barcode)
+        BC-->>M: 409 Conflict
+      end
+      LS->>+RR: findActiveByCopy(copy)
+      RR-->>-LS: Optional[reservation]
+      opt reservation.isPresent()
+        LS-)NS: notifyReservationCancelled(reservation)
+      end
+    end
+    LS-->>-BC: List of LoanDto
+    BC-->>-M: 201 Created
+  end
+  Note over LS,LR: One unavailable copy ABORTS the whole request:<br/>@Transactional rolls back the loans already saved<br/>(same as the Lab-09 activity diagram)

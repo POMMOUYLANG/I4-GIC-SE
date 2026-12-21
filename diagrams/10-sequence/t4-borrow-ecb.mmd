@@ -1,0 +1,39 @@
+%% sd BorrowBooks (ECB view)
+sequenceDiagram
+  actor M as Member
+  participant BC as «boundary» BorrowController
+  participant LS as «control» LoanService
+  participant MR as «entity» MemberRepository
+  participant CR as «entity» CopyRepository
+  participant LR as «entity» LoanRepository
+  participant RR as «entity» ReservationRepository
+  participant NS as «boundary» NotificationService
+
+  M->>+BC: POST /api/loans (memberId, barcodes[])
+  BC->>+LS: borrow(memberId, barcodes)
+  LS->>+MR: findById(memberId)
+  MR-->>-LS: Optional[member]
+  alt member.activeLoans() >= member.maxLoans
+    LS-->>BC: throw LoanLimitExceededException
+    BC-->>M: 409 Conflict
+  else member.activeLoans() < member.maxLoans
+    loop for each barcode in barcodes
+      LS->>+CR: findByBarcode(barcode)
+      CR-->>-LS: Optional[copy]
+      alt copy.isAvailable()
+        LS->>LS: copy.markBorrowed()
+        LS->>+LR: save(new Loan(member, copy, due))
+        LR-->>-LS: loan
+      else !copy.isAvailable()
+        LS-->>BC: throw CopyNotAvailableException(barcode)
+        BC-->>M: 409 Conflict
+      end
+      LS->>+RR: findActiveByCopy(copy)
+      RR-->>-LS: Optional[reservation]
+      opt reservation.isPresent()
+        LS-)NS: notifyReservationCancelled(reservation)
+      end
+    end
+    LS-->>-BC: List of LoanDto
+    BC-->>-M: 201 Created
+  end
