@@ -18,3 +18,12 @@ ReturnDto     returnCopy(String barcode);
 PaymentDto    payFine(Long fineId, Card card);
 void          onFinePaid(String ref);
 ```
+
+## Error Responses (`ProblemDetail`, RFC 9457)
+
+| Scenario | Exception class | HTTP status | `title` | `detail` template | Extra properties |
+| :--- | :--- | :-: | :--- | :--- | :--- |
+| (a) member not found | `MemberNotFoundException` | `404` | Member not found | `Member {memberId} not found` | `memberId` |
+| (b) copy not available | `CopyNotAvailableException` | `409` | Copy not available | `Copy {barcode} is not available` | `barcode` |
+| (c) over the loan limit | `LoanLimitExceededException` | `409` | Loan limit reached | `Member {memberId} reached {maxLoans} loans` | `memberId`, `maxLoans` |
+

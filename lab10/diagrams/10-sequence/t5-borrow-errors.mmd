@@ -1,0 +1,41 @@
+%% sd BorrowErrors (UC-2 failure scenarios)
+sequenceDiagram
+  actor M as Member
+  participant BC as BorrowController
+  participant LS as LoanService
+  participant MR as MemberRepository
+  participant CR as CopyRepository
+  participant EH as ApiExceptionHandler
+
+  Note over BC,EH: exceptions travel BorrowController → DispatcherServlet → ApiExceptionHandler<br/>(@RestControllerAdvice), the controller has no try/catch
+  M->>+BC: POST /api/loans (memberId, barcodes[])
+  BC->>+LS: borrow(memberId, barcodes)
+  LS->>+MR: findById(memberId)
+  MR-->>-LS: Optional[member] or Optional.empty()
+
+  break (a) memberOpt.isEmpty()
+    LS-->>BC: throw MemberNotFoundException(memberId)
+    BC->>+EH: handle(MemberNotFoundException)
+    EH-->>-BC: ProblemDetail(404, "Member 42 not found")
+    BC-->>M: 404 Not Found (application/problem+json)
+  end
+
+  break (c) member.activeLoans() >= member.maxLoans
+    LS-->>BC: throw LoanLimitExceededException(memberId, maxLoans)
+    BC->>+EH: handle(LoanLimitExceededException)
+    EH-->>-BC: ProblemDetail(409, "Member 42 reached 5 loans")
+    BC-->>M: 409 Conflict (application/problem+json)
+  end
+
+  LS->>+CR: findByBarcode(barcode)
+  CR-->>-LS: Optional[copy]
+
+  break (b) !copy.isAvailable()
+    LS-->>BC: throw CopyNotAvailableException(barcode)
+    BC->>+EH: handle(CopyNotAvailableException)
+    EH-->>-BC: ProblemDetail(409, "Copy C-100 is not available")
+    BC-->>M: 409 Conflict (application/problem+json)
+  end
+
+  LS-->>-BC: List of LoanDto
+  BC-->>-M: 201 Created
