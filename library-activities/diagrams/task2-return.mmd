@@ -1,0 +1,22 @@
+flowchart TD
+  s@{ shape: f-circ, label: " " }
+  a1(["Scan returned copy"])
+  a2(["Compute days overdue"])
+  d1{" "}
+  a3(["Charge daily fine"])
+  a4(["Charge lost-book fee"])
+  m1{" "}
+  a5(["Update copy status"])
+  d2{" "}
+  a6(["Notify next member"])
+  m2{" "}
+  e@{ shape: fr-circ, label: " " }
+
+  s --> a1 --> a2 --> d1
+  d1 -->|"[days ≤ 0]"| m1
+  d1 -->|"[0 #lt; days ≤ 30]"| a3 --> m1
+  d1 -->|"[days > 30]"| a4 --> m1
+  m1 --> a5 --> d2
+  d2 -->|"[reservation waiting]"| a6 --> m2
+  d2 -->|"[else]"| m2
+  m2 --> e
