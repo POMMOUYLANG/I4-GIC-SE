@@ -1,0 +1,21 @@
+flowchart TB
+  s@{ shape: f-circ, label: " " }
+  subgraph SYS[System]
+    a1(["Load open loans"])
+    a2(["Compute days overdue"])
+    d{" "}
+    a4(["Charge daily fine"])
+    a5(["Escalate to lost book"])
+    m{" "}
+    a6(["Close overdue case"])
+    e@{ shape: fr-circ, label: " " }
+  end
+  subgraph NS[Notification service]
+    a3(["Send overdue reminder"])
+  end
+  s --> a1 --> a2 --> d
+  d -->|"[d #lt; 3]"| m
+  d -->|"[3 ≤ d #lt; 7]"| a3 --> m
+  d -->|"[7 ≤ d #lt; 30]"| a4 --> m
+  d -->|"[d ≥ 30]"| a5 --> m
+  m --> a6 --> e
