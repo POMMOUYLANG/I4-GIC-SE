@@ -1,0 +1,16 @@
+flowchart TD
+  s@{ shape: f-circ, label: " " }
+  a1(["Scan member card"])
+  a2(["Scan book copy"])
+  a3(["Check copy availability"])
+  d{" "}
+  a4(["Register loan"])
+  a5(["Print due-date slip"])
+  a6(["Offer reservation"])
+  m{" "}
+  e@{ shape: fr-circ, label: " " }
+
+  s --> a1 --> a2 --> a3 --> d
+  d -->|"[copy available]"| a4 --> a5 --> m
+  d -->|"[copy on loan]"| a6 --> m
+  m --> e
