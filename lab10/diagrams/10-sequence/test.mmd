@@ -1,0 +1,9 @@
+%% Task 0: Setup verification diagram
+sequenceDiagram
+  actor M as Member
+  participant BC as BorrowController
+  participant LS as LoanService
+  M->>+BC: POST /api/loans (memberId, barcode)
+  BC->>+LS: borrow(memberId, barcode)
+  LS-->>-BC: LoanDto(dueDate)
+  BC-->>-M: 201 Created
