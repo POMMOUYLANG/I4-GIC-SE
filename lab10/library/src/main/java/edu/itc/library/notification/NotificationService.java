@@ -30,4 +30,9 @@ public class NotificationService {
     public CompletableFuture<Void> notifyReservationCancelled(edu.itc.library.reservation.Reservation r) {
         return CompletableFuture.completedFuture(null);
     }
+
+    @Async
+    public CompletableFuture<Void> notifyAvailable(edu.itc.library.reservation.Reservation r) {
+        return CompletableFuture.completedFuture(null);
+    }
 }

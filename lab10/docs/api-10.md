@@ -27,3 +27,7 @@ void          onFinePaid(String ref);
 | (b) copy not available | `CopyNotAvailableException` | `409` | Copy not available | `Copy {barcode} is not available` | `barcode` |
 | (c) over the loan limit | `LoanLimitExceededException` | `409` | Loan limit reached | `Member {memberId} reached {maxLoans} loans` | `memberId`, `maxLoans` |
 
+## Generated vs Hand-Drawn Sequence Diagram (Challenge)
+
+The **generated** diagram (`target/generated-diagrams/borrow.mmd`) is always true to the code: it shows real runtime types (`Optional[Member]`, `List(1)`), records every collaborator call, and never goes stale because it is rebuilt on every `mvn test`. However, it only shows **one path** (the one the test took), has no guards or `alt`/`loop`/`opt` fragments, and omits entity self-calls like `copy.markBorrowed()`. The **hand-drawn** `t4-borrow-ecb.mmd` shows *all* paths, guards, fragments, the actor, HTTP statuses, stereotypes, and design decisions in Notes. Together, the hand-drawn diagram is the **specification**, and the generated one is a **visual regression check** that the code still follows it.
+
