@@ -1,0 +1,183 @@
+classDiagram
+direction LR
+namespace web {
+  class MemberController {
+    <<controller>>
+    +register(req: RegisterMemberRequest) MemberDto
+    +get(id: UUID) MemberDto
+  }
+  class LoanController {
+    <<controller>>
+    +borrow(req: BorrowRequest) LoanDto
+    +giveBack(loanId: UUID) LoanDto
+  }
+  class RegisterMemberRequest {
+    <<dto>>
+    +name: String
+    +email: String
+    +kind: MemberKind
+    +studentNo: String
+    +department: String
+  }
+  class MemberDto {
+    <<dto>>
+  }
+  class BorrowRequest {
+    <<dto>>
+  }
+  class LoanDto {
+    <<dto>>
+  }
+}
+namespace service {
+  class MemberService {
+    <<service>>
+    +register(member: Member) Member
+    +find(id: UUID) Member
+  }
+  class LoanService {
+    <<service>>
+    +borrow(memberId: UUID, barcode: String) BorrowResult
+  }
+  class ReturnService {
+    <<service>>
+    +giveBack(loanId: UUID) Loan
+  }
+  class FineService {
+    <<service>>
+    +issue(loan: Loan, today: LocalDate) Optional~Fine~
+    +pay(fineId: UUID, cardToken: String) Fine
+  }
+  class NotificationService {
+    <<service>>
+    +notify(to: Member, n: Notification) void
+    +notifyNextReservation(returned: Copy) void
+  }
+}
+namespace domain {
+  class Member {
+    <<entity>>
+    -name: String
+    -email: Email
+    +maxLoans()* int
+    +loanPeriodDays()* int
+    +borrow(copy: Copy, today: LocalDate) BorrowResult
+  }
+  class Student {
+    <<entity>>
+  }
+  class Staff {
+    <<entity>>
+  }
+  class Loan {
+    <<entity>>
+  }
+  class Copy {
+    <<entity>>
+  }
+  class Book {
+    <<entity>>
+  }
+  class Fine {
+    <<entity>>
+  }
+  class Reservation {
+    <<entity>>
+  }
+  class BorrowResult {
+    <<sealed>>
+  }
+  class LoanRepository {
+    <<repository>>
+  }
+  class MemberRepository {
+    <<repository>>
+  }
+  class CopyRepository {
+    <<repository>>
+  }
+  class FineRepository {
+    <<repository>>
+  }
+  class ReservationRepository {
+    <<repository>>
+  }
+  class FeePolicy {
+    <<abstract>>
+  }
+  class NotificationChannel {
+    <<interface>>
+  }
+  class PaymentGateway {
+    <<interface>>
+  }
+}
+namespace repository {
+  class JpaLoanRepository {
+    <<repository>>
+  }
+  class JpaReservationRepository {
+    <<repository>>
+  }
+}
+namespace infrastructure {
+  class EmailChannel {
+    <<component>>
+  }
+  class SmsChannel {
+    <<component>>
+  }
+  class StripePaymentGateway {
+    <<component>>
+  }
+}
+
+MemberController --> MemberService : memberService
+LoanController --> LoanService : loanService
+LoanController --> ReturnService : returnService
+MemberController ..> RegisterMemberRequest
+MemberController ..> MemberDto
+LoanController ..> BorrowRequest
+LoanController ..> LoanDto
+
+MemberService --> MemberRepository : members
+MemberService --> NotificationService : welcome
+LoanService --> MemberRepository : members
+LoanService --> CopyRepository : copies
+LoanService --> LoanRepository : loans
+LoanService ..> Loan : «create»
+ReturnService --> LoanRepository : loans
+ReturnService --> FineService : fines
+ReturnService --> NotificationService : notifications
+FineService --> FeePolicy : policy
+FineService --> PaymentGateway : gateway
+FineService --> FineRepository : fines
+NotificationService "1" --> "1..*" NotificationChannel : channels
+NotificationService --> ReservationRepository : reservations
+
+Member <|-- Student
+Member <|-- Staff
+Member "1" <--> "0..*" Loan : activeLoans
+Loan "0..*" --> "1" Copy : copy
+Book "1" *-- "1..*" Copy : copies
+Fine "0..1" --> "1" Loan : loan
+Member "1" --> "0..*" Fine : openFines
+Reservation "0..*" --> "1" Book : book
+Reservation "0..3" --> "1" Member : holder
+Member ..> BorrowResult
+
+LoanRepository <|-- JpaLoanRepository
+ReservationRepository <|-- JpaReservationRepository
+NotificationChannel <|.. EmailChannel
+NotificationChannel <|.. SmsChannel
+PaymentGateway <|.. StripePaymentGateway
+
+note for Member "D1: email is the Email record"
+note for Book "D2 / ADR-0001: one-way, Copy has no book field"
+note for LoanService "D3: split from ReturnService, 3 associations, all into domain"
+note for FineService "D4: PaymentGateway port instead of StripeClient"
+note for RegisterMemberRequest "D5: kind is the MemberKind enum"
+note for Reservation "D6: Fine and Reservation added"
+note for NotificationService "D7, D8 / ADR-0002: the only path to mail and SMS"
+note for MemberService "D9: takes a domain Member, not a web DTO"
+note for Loan "D10: member and copy are optional = false"
