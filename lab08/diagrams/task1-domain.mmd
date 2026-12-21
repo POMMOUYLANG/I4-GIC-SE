@@ -1,5 +1,69 @@
 classDiagram
-  class Book {
-    +String isbn
-    +String title
-  }
+direction LR
+class Book {
+  -isbn: Isbn
+  -title: String
+  -authors: List~String~
+  -publishedYear: int
+}
+class Copy {
+  -barcode: String
+  -shelf: String
+  -status: CopyStatus
+  +markLost() void
+}
+class Member {
+  -name: String
+  -email: Email
+  -phone: String
+}
+class Loan {
+  -borrowedOn: LocalDate
+  -dueOn: LocalDate
+  -returnedOn: LocalDate
+  +isOverdue(today: LocalDate) boolean
+}
+class Reservation {
+  -placedAt: Instant
+  -status: ReservationStatus
+}
+class Fine {
+  -amount: Money
+  -issuedOn: LocalDate
+  -paid: boolean
+  +markPaid() void
+}
+class Librarian {
+  -badgeNo: String
+  -name: String
+}
+class Money {
+  <<record>>
+  -amount: BigDecimal
+  -currency: String
+}
+class Isbn {
+  <<record>>
+  -value: String
+}
+class Email {
+  <<record>>
+  -address: String
+}
+class CopyStatus {
+  <<enumeration>>
+  AVAILABLE
+  ON_LOAN
+  RESERVED
+  LOST
+  WITHDRAWN
+}
+class ReservationStatus {
+  <<enumeration>>
+  WAITING
+  NOTIFIED
+  FULFILLED
+  CANCELLED
+}
+note for Loan "returnedOn is optional [0..1]: null while the copy is out"
+note for Member "phone is optional [0..1]: only needed for SMS notices"
