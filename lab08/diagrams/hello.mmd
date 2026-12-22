@@ -1,0 +1,35 @@
+flowchart LR
+    %% ---- Primary actors (left column) ----
+    subgraph Primary [" "]
+        direction TB
+        Member(["Member<br/>(Student, Staff)"])
+        Librarian(["Librarian"])
+        Visitor(["Visitor<br/>(anonymous)"])
+        Time(["«time»<br/>Time"])
+    end
+
+    %% ---- System boundary (no use cases inside yet in Task 1) ----
+    subgraph CLS ["Campus Library System"]
+    end
+
+    %% ---- Supporting actors (right column) ----
+    subgraph Supporting [" "]
+        direction TB
+        IdP["«system»<br/>University IdP"]
+        Pay["«system»<br/>CampusPay"]
+        Mail["«system»<br/>Mail Relay"]
+    end
+
+    %% ---- Context associations ----
+    Member --- CLS
+    Librarian --- CLS
+    Visitor --- CLS
+    Time --- CLS
+
+    CLS --- IdP
+    CLS --- Pay
+    CLS --- Mail
+
+    %% ---- Hide helper grouping boxes for a clean look ----
+    style Primary fill:none,stroke:none
+    style Supporting fill:none,stroke:none

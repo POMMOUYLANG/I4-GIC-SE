@@ -19,7 +19,7 @@ class MemberLoanLimitTest {
         BorrowResult sixth = ann.borrow(book.addCopy("BC-6", "A1"), today);
         switch (sixth) {
             case Rejected r -> assertEquals("loan limit 5 reached", r.reason());
-            case Borrowed b -> fail("sixth loan must be rejected");
+            case Borrowed _ -> fail("sixth loan must be rejected");
         }
     }
 
@@ -30,7 +30,7 @@ class MemberLoanLimitTest {
             bob.borrow(book.addCopy("ST-" + i, "B2"), today);
         }
         switch (bob.borrow(book.addCopy("ST-5", "B2"), today)) {
-            case Borrowed b -> assertEquals(6, bob.activeLoans().size());
+            case Borrowed _ -> assertEquals(6, bob.activeLoans().size());
             case Rejected r -> fail("staff limit is 10, got: " + r.reason());
         }
     }
@@ -52,7 +52,7 @@ class MemberLoanLimitTest {
         assertInstanceOf(Borrowed.class, ann.borrow(copy, today));
         switch (bob.borrow(copy, today)) {
             case Rejected r -> assertEquals("copy not available", r.reason());
-            case Borrowed b -> fail("a copy on loan must be rejected");
+            case Borrowed _ -> fail("a copy on loan must be rejected");
         }
     }
 }

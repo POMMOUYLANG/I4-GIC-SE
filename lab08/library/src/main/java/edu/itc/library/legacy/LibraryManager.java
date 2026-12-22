@@ -15,10 +15,14 @@ import org.springframework.stereotype.Service;
 public class LibraryManager {
     private final JdbcTemplate jdbc;
     private final JavaMailSender mail;
+    @SuppressWarnings("unused")
     private final TwilioClient sms;
+    @SuppressWarnings("unused")
     private final StripeClient stripe;
+    @SuppressWarnings("unused")
     private final PdfWriter pdf;
 
+    @Deprecated(forRemoval = true)
     public LibraryManager(
             JdbcTemplate jdbc,
             JavaMailSender mail,
@@ -32,6 +36,7 @@ public class LibraryManager {
         this.pdf = pdf;
     }
 
+    @Deprecated(forRemoval = true)
     public void borrow(String memberId, String barcode) {
         Map<String, Object> m = jdbc.queryForMap("select * from member where id = ?", memberId);
         int limit = "STUDENT".equals(m.get("type")) ? 5 : "STAFF".equals(m.get("type")) ? 10 : 0;
@@ -46,8 +51,10 @@ public class LibraryManager {
         mail.send((org.springframework.mail.SimpleMailMessage) null);
     }
 
+    @Deprecated(forRemoval = true)
     public void returnCopy(String loanId) { /* SQL + computeFine + mail */ }
 
+    @Deprecated(forRemoval = true)
     public BigDecimal computeFine(String loanId, LocalDate today) {
         Map<String, Object> loan = jdbc.queryForMap("select * from loan where id = ?", loanId);
         long late = ChronoUnit.DAYS.between((LocalDate) loan.get("due_on"), today);
@@ -56,10 +63,15 @@ public class LibraryManager {
         return fee.min(BigDecimal.valueOf(20));
     }
 
+    @Deprecated(forRemoval = true)
     public void chargeFine(String fineId, String cardToken) { /* Stripe call */ }
+    @Deprecated(forRemoval = true)
     public void sendOverdueNotices() { /* SMS or mail */ }
+    @Deprecated(forRemoval = true)
     public void exportCatalogueCsv(Path target) { /* SQL + file I/O */ }
+    @Deprecated(forRemoval = true)
     public void printMonthlyReport(YearMonth m) { /* SQL + pdf */ }
+    @Deprecated(forRemoval = true)
     public void registerMember(MemberForm form) { /* SQL + welcome mail */ }
 }
 

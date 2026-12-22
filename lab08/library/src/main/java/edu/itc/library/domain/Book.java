@@ -41,4 +41,5 @@ public class Book {
 
     public String isbn() { return isbn; }
     public String title() { return title; }
+    public int publishedYear() { return publishedYear; }
 }
